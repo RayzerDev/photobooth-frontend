@@ -277,5 +277,22 @@
   "Select a text or image in the preview or the list to edit it.": "Select a text or image in the preview or the list to edit it.",
   "Filter is processing...": "Filter is processing...",
   "Error loading image.": "Error loading image.",
-  "Getting your photo ready...": "Getting your photo ready..."
+  "Getting your photo ready...": "Getting your photo ready...",
+  "LK_TOUCH_TO_START": "Touch to start",
+  "LK_CHOOSE_FRAME": "Choose your frame",
+  "LK_BACK": "Back",
+  "LK_NO_FRAME": "No frame",
+  "LK_FORMAT_QUESTION": "Which format?",
+  "LK_FRAME_COUNT": "{n} frame | {n} frames",
+  "LK_GROUP_PHOTO": "1 photo",
+  "LK_GROUP_PHOTO_LANDSCAPE": "Landscape photo",
+  "LK_GROUP_PHOTO_PORTRAIT": "Portrait photo",
+  "LK_GROUP_STRIP": "Strip, {n} pose | Strip, {n} poses",
+  "LK_GROUP_POSES": "{n} pose | {n} poses",
+  "LK_GROUP_GIF": "GIF",
+  "LK_GROUP_VIDEO": "Video",
+  "LK_GROUP_3D": "3D",
+  "LK_PREVIOUS_FRAME": "Previous frame",
+  "LK_NEXT_FRAME": "Next frame",
+  "LK_GO": "Let's go"
 }

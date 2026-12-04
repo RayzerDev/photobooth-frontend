@@ -1,0 +1,49 @@
+// shared layout of the format and frame steps: full-screen paper, title on top, action bar at the bottom
+@use '@/css/lkbooth.scss' as lk;
+
+.lk-step {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 64px 32px;
+  background: lk.$lk-paper;
+  color: lk.$lk-ink;
+  font-family: lk.$lk-sans;
+}
+.lk-step__title {
+  margin: 0;
+  // keep clear of the gallery / admin buttons in the top corners
+  padding: 0 240px;
+  font: 900 72px/1 lk.$lk-serif;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.lk-step__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  width: 100%;
+  min-height: 72px;
+}
+.lk-btn {
+  @include lk.lk-pressable;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 0 28px;
+  font: 700 22px/1 lk.$lk-mono;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.lk-btn--primary {
+  min-height: 72px;
+  padding: 0 40px;
+  background: lk.$lk-accent;
+  color: #fff;
+  font-size: 26px;
+}

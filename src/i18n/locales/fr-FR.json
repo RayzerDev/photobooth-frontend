@@ -274,5 +274,22 @@
   "No texts or images yet.": "Aucun texte ou image pour le moment.",
   "Opacity": "Opacité",
   "Position is the top-left corner. Elements rotate around their own center.": "La position est le coin supérieur gauche. Les éléments tournent autour de leur propre centre.",
-  "Select a text or image in the preview or the list to edit it.": "Sélectionnez un texte ou une image dans l'aperçu ou la liste pour l'éditer."
+  "Select a text or image in the preview or the list to edit it.": "Sélectionnez un texte ou une image dans l'aperçu ou la liste pour l'éditer.",
+  "LK_TOUCH_TO_START": "Touchez pour commencer",
+  "LK_CHOOSE_FRAME": "Choisissez votre cadre",
+  "LK_BACK": "Retour",
+  "LK_NO_FRAME": "Sans cadre",
+  "LK_FORMAT_QUESTION": "Quel format ?",
+  "LK_FRAME_COUNT": "{n} cadre | {n} cadres",
+  "LK_GROUP_PHOTO": "1 photo",
+  "LK_GROUP_PHOTO_LANDSCAPE": "Photo paysage",
+  "LK_GROUP_PHOTO_PORTRAIT": "Photo portrait",
+  "LK_GROUP_STRIP": "Bande {n} pose | Bande {n} poses",
+  "LK_GROUP_POSES": "{n} pose | {n} poses",
+  "LK_GROUP_GIF": "GIF",
+  "LK_GROUP_VIDEO": "Vidéo",
+  "LK_GROUP_3D": "3D",
+  "LK_PREVIOUS_FRAME": "Cadre précédent",
+  "LK_NEXT_FRAME": "Cadre suivant",
+  "LK_GO": "C'est parti"
 }

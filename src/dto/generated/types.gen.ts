@@ -338,6 +338,7 @@ export type CollageProcessing = {
      * Texts and images (like logos or watermarks) to overlay on final collage. Elements are drawn in list order, later elements on top. Pos_x/Pos_y is the element's top-left corner in pixel starting 0/0 at top-left in image. Rotation is around the element's center. Files need to be located in working directory/userdata*
      */
     canvas_elements?: Array<TextElementConfig | ImageElementConfig>;
+    watermark?: Watermark;
 };
 
 /**
@@ -1250,6 +1251,12 @@ export type GroupUiSettings = {
      */
     admin_button_invisible: boolean;
     /**
+     * Lkbooth Guest Ui
+     *
+     * LK Booth: fullscreen guest flow (touch to start, frame choice with previews) instead of trigger buttons.
+     */
+    lkbooth_guest_ui: boolean;
+    /**
      * Show Frontpage Timeout
      *
      * Idle timeout in minutes after which the app switches to the frontpage again.
@@ -1841,6 +1848,7 @@ export type SingleImageProcessing = {
      * Texts and images (like logos or watermarks) to overlay on images after capture. Elements are drawn in list order, later elements on top. Pos_x/Pos_y is the element's top-left corner in pixel starting 0/0 at top-left in image. Rotation is around the element's center. Files need to be located in working directory/userdata*
      */
     elements: Array<TextElementConfig | ImageElementConfig>;
+    watermark: Watermark;
 };
 
 /**
@@ -2404,6 +2412,30 @@ export type VideoProcessing = {
      * Video framerate (frames per second).
      */
     video_framerate: number;
+};
+
+/**
+ * Watermark
+ */
+export type Watermark = {
+    /**
+     * Enable
+     *
+     * Enable watermark to be applied to the final processed image.
+     */
+    enable: boolean;
+    /**
+     * Image
+     *
+     * Image to overlay on the final result. Use a PNG with transparency; files need to be located in working directory/userdata*.
+     */
+    image: string | null;
+    /**
+     * Fill Method
+     *
+     * Scale and center the watermark while preserving its aspect ratio. Cover fills the image and may crop the watermark; contain shows the entire watermark.
+     */
+    fill_method: 'cover' | 'contain';
 };
 
 /**

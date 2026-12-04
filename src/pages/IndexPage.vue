@@ -1,5 +1,5 @@
 <template>
-  <q-page id="index-page" class="q-pa-none full-height">
+  <q-page id="index-page" class="q-pa-none full-height" :class="{ 'lk-guest': lkGuestUi }">
     <preview-stream
       v-if="showPreviewThrottled"
       :index_device="configurationStore.configuration.cameras.index_backend_video"
@@ -40,7 +40,7 @@
 
     <!-- layer display the front page text -->
     <!-- eslint-disable-next-line vue/no-v-html -->
-    <div v-if="stateStore.isStateIdle" id="frontpage_text" v-html="configurationStore.configuration.uisettings.FRONTPAGE_TEXT"></div>
+    <div v-if="stateStore.isStateIdle && !lkGuestUi" id="frontpage_text" v-html="configurationStore.configuration.uisettings.FRONTPAGE_TEXT"></div>
 
     <!-- dialog for approval -->
     <div v-if="stateStore.isStateApproval && stateStore.jobmodel.approval_id">
@@ -52,7 +52,8 @@
       </MediaItemApprovalViewer>
     </div>
 
-    <q-page-sticky position="bottom" class="q-mb-lg">
+    <LkGuestFlow v-if="lkGuestUi && stateStore.isStateIdle" :triggers="triggerButtons" @trigger-action="invokeAction" />
+    <q-page-sticky v-else position="bottom" class="q-mb-lg">
       <div v-if="stateStore.isStateIdle">
         <FrontpageTriggerButtons :triggers="triggerButtons" @trigger-action="invokeAction"></FrontpageTriggerButtons>
       </div>
@@ -122,6 +123,7 @@ import CountdownTimer from '@/components/CountdownTimer.vue'
 import type { TriggerSchema } from '@/types/trigger-schema'
 import { default as FrontpageTriggerButtons } from '@/components/FrontpageTriggerButtons.vue'
 import { default as PreviewStream } from '@/components/PreviewStream.vue'
+import LkGuestFlow from '@/components/lkbooth/LkGuestFlow.vue'
 import _ from 'lodash'
 import MediaItemApprovalViewer from '@/components/MediaItemApprovalViewer.vue'
 import MediaItemPreviewViewer from '@/components/MediaItemPreviewViewer.vue'
@@ -164,6 +166,8 @@ const triggerButtons = computed(() => {
 
   return result
 })
+
+const lkGuestUi = computed(() => configurationStore.configuration.uisettings.lkbooth_guest_ui === true)
 
 const adminButtonInvisible = computed(() => {
   return configurationStore.configuration.uisettings.admin_button_invisible

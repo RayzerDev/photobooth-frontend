@@ -1,0 +1,56 @@
+// LK Booth guest UI tokens (lk_booth DESIGN.md): black on white, 2px black borders, hard offset shadows, zero radius.
+// Imported only by src/components/lkbooth/*, every class is prefixed .lk-
+@font-face {
+  font-family: 'LK Fraunces';
+  src: url('/fonts/lkbooth/fraunces-900.ttf') format('truetype');
+  font-weight: 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'LK Space Grotesk';
+  src: url('/fonts/lkbooth/space-grotesk-500.ttf') format('truetype');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'LK Space Grotesk';
+  src: url('/fonts/lkbooth/space-grotesk-700.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+
+$lk-ink: #000;
+$lk-paper: #fff;
+$lk-accent: var(--q-primary);
+$lk-border: 2px solid $lk-ink;
+$lk-shadow: 3px 3px 0 $lk-ink;
+$lk-serif: 'LK Fraunces', Georgia, serif;
+$lk-sans: 'LK Space Grotesk', system-ui, sans-serif;
+$lk-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+// pressable surface: hard shadow, pressed = shifted onto its shadow
+@mixin lk-pressable {
+  border: $lk-border;
+  border-radius: 0;
+  box-shadow: $lk-shadow;
+  background: $lk-paper;
+  color: $lk-ink;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 80ms ease-out,
+    box-shadow 80ms ease-out;
+
+  &:active {
+    transform: translate(3px, 3px);
+    box-shadow: none;
+  }
+  &:focus-visible {
+    outline: 3px solid $lk-accent;
+    outline-offset: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
