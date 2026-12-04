@@ -22,18 +22,28 @@ const configurationStore = useConfigurationStore()
 const canvas = ref<HTMLCanvasElement | null>(null)
 const hasFrame = ref(false)
 let stop: (() => void) | null = null
+let ctx: CanvasRenderingContext2D | null = null
+let frames = 0
+
+/** frame copies asked to the stream: enough for a slot of at most ~1/3 of the screen */
+const TAP = { maxSide: 640, fps: 15 }
+/** the slot's on-screen size is read again every this many frames (it only changes with the carousel layout) */
+const SIZE_EVERY = 30
 
 const draw = (frame: ImageBitmap) => {
   const el = canvas.value
   if (!el) return
-  // on-screen size (the slot may sit in a scaled collage), capped device pixels
-  const rect = el.getBoundingClientRect()
-  const ratio = Math.min(window.devicePixelRatio || 1, 2)
-  const w = Math.max(1, Math.round(rect.width * ratio))
-  const h = Math.max(1, Math.round(rect.height * ratio))
-  if (el.width !== w || el.height !== h) Object.assign(el, { width: w, height: h })
-  const ctx = el.getContext('2d', { alpha: false })
+  if (frames++ % SIZE_EVERY === 0) {
+    // on-screen size (the slot may sit in a scaled collage), at most the copy's size: drawing bigger adds nothing
+    const rect = el.getBoundingClientRect()
+    const k = Math.min(1, TAP.maxSide / Math.max(rect.width, rect.height, 1))
+    const w = Math.max(1, Math.round(rect.width * k))
+    const h = Math.max(1, Math.round(rect.height * k))
+    if (el.width !== w || el.height !== h) Object.assign(el, { width: w, height: h })
+  }
+  ctx ??= el.getContext('2d', { alpha: false })
   if (!ctx) return
+  const { width: w, height: h } = el
   const scale = Math.max(w / frame.width, h / frame.height)
   const dw = frame.width * scale
   const dh = frame.height * scale
@@ -44,7 +54,7 @@ const draw = (frame: ImageBitmap) => {
   hasFrame.value = true
 }
 
-onMounted(() => (stop = onStreamFrame(draw)))
+onMounted(() => (stop = onStreamFrame(draw, TAP)))
 onBeforeUnmount(() => stop?.())
 </script>
 

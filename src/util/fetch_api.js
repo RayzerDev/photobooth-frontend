@@ -1,6 +1,7 @@
 import { Notify } from 'quasar'
 import { hasAccessToken, getAccessToken, authStateChange, UnauthorizedError } from './auth'
 import { set } from 'lodash'
+import { i18n } from '@/boot/i18n'
 const originalFetch = window.fetch.bind(window)
 
 async function _fetch(...args) {
@@ -42,7 +43,7 @@ async function remoteProcedureCall(url, method = 'GET') {
     console.error(error)
     Notify.create({
       message: error,
-      caption: 'Request Error!',
+      caption: i18n.global.t('Request Error!'),
       color: 'negative',
     })
   }

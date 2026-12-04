@@ -100,7 +100,7 @@
               :parameters="configurationStore.configuration.share.actions[shareActionWithParametersConfigIndex].processing.parameters ?? []"
               :parameters_dialog_caption="
                 configurationStore.configuration.share.actions[shareActionWithParametersConfigIndex].processing.parameters_dialog_caption ??
-                'Make your choice!'
+                t('Make your choice!')
               "
               :parameters_dialog_action_icon="
                 configurationStore.configuration.share.actions[shareActionWithParametersConfigIndex].processing.parameters_dialog_action_icon ??
@@ -285,7 +285,7 @@ const doApplyFilter = async (id: string, filter: string) => {
       const msg = err instanceof Error ? err.message : String(err)
       $q.notify({
         message: msg,
-        caption: 'Request Error!',
+        caption: t('Request Error!'),
         color: 'negative',
       })
     }
@@ -330,7 +330,7 @@ const doShareActionWithParameters = async (config_index: number, input_data: unk
     const msg = error instanceof Error ? error.message : String(error)
     $q.notify({
       message: msg,
-      caption: 'Request Error!',
+      caption: t('Request Error!'),
       color: 'negative',
     })
   }

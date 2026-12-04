@@ -58,7 +58,7 @@
                 :name="parameter.key"
                 class=""
                 :rules="[
-                  val => (val && val.length > 0) || 'Please type something',
+                  val => (val && val.length > 0) || $t('Please type something'),
                   val =>
                     (parameter.valid_max && val.length <= parseInt(parameter.valid_max)) || `Please type text longest ${parameter.valid_max} chars.`,
                   val =>

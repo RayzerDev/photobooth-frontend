@@ -4,16 +4,16 @@
   <div class="window-height window-width row justify-center items-center flex flex-center">
     <q-card class="q-pa-md no-shadow" bordered>
       <q-card-section>
-        <div class="text-h5 text-weight-bold">🔎 oh no, item not found 🤷</div>
+        <div class="text-h5 text-weight-bold">🔎 {{ $t('oh no, item not found') }} 🤷</div>
       </q-card-section>
       <q-card-section>
-        <p>We have been looking everywhere but the item was not found. Maybe it was deleted?</p>
+        <p>{{ $t('We have been looking everywhere but the item was not found. Maybe it was deleted?') }}</p>
       </q-card-section>
       <q-card-section>
-        <q-btn rounded color="accent" label="go back to home" class="full-width" to="/"></q-btn>
+        <q-btn rounded color="accent" :label="$t('go back to home')" class="full-width" to="/"></q-btn>
       </q-card-section>
       <q-card-section>
-        <p>If this happens again, please report a bug.</p>
+        <p>{{ $t('If this happens again, please report a bug.') }}</p>
       </q-card-section>
     </q-card>
   </div>

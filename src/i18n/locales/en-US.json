@@ -306,5 +306,16 @@
   "LK_RESULT_DONE": "Done",
   "LK_BRAND_TITLE": "Like this photo booth?",
   "LK_BRAND_SUBTITLE": "Book it for your own event.",
-  "LK_BRAND_SCAN": "Scan to book"
+  "LK_BRAND_SCAN": "Scan to book",
+  "Element not supported to display.": "Element not supported to display.",
+  "oh no, item not found": "oh no, item not found",
+  "We have been looking everywhere but the item was not found. Maybe it was deleted?": "We have been looking everywhere but the item was not found. Maybe it was deleted?",
+  "go back to home": "go back to home",
+  "If this happens again, please report a bug.": "If this happens again, please report a bug.",
+  "Request Error!": "Request Error!",
+  "The application has been idle for a long time. Click anywhere to stay on this page...": "The application has been idle for a long time. Click anywhere to stay on this page...",
+  "Make your choice!": "Make your choice!",
+  "Please type something": "Please type something",
+  "No filter available.": "No filter available.",
+  "Go Home": "Go Home"
 }

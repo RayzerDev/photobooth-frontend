@@ -303,5 +303,18 @@
   "LK_RESULT_DONE": "Terminer",
   "LK_BRAND_TITLE": "Vous aimez cette borne ?",
   "LK_BRAND_SUBTITLE": "Réservez-la pour votre événement.",
-  "LK_BRAND_SCAN": "Scannez pour réserver"
+  "LK_BRAND_SCAN": "Scannez pour réserver",
+  "Getting your photo ready...": "Votre photo arrive...",
+  "Error loading image.": "Impossible de charger l'image.",
+  "Element not supported to display.": "Ce contenu ne peut pas être affiché.",
+  "oh no, item not found": "oups, élément introuvable",
+  "We have been looking everywhere but the item was not found. Maybe it was deleted?": "Nous avons cherché partout mais cet élément est introuvable. Il a peut-être été supprimé ?",
+  "go back to home": "revenir à l'accueil",
+  "If this happens again, please report a bug.": "Si cela se reproduit, merci de signaler le problème.",
+  "Request Error!": "Erreur de requête !",
+  "The application has been idle for a long time. Click anywhere to stay on this page...": "Aucune activité depuis un moment. Touchez l'écran pour rester sur cette page...",
+  "Make your choice!": "Faites votre choix !",
+  "Please type something": "Veuillez saisir une valeur",
+  "No filter available.": "Aucun filtre disponible.",
+  "Go Home": "Retour à l'accueil"
 }

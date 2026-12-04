@@ -30,7 +30,8 @@ type WorkerMessageResetMode = {
 }
 type WorkerMessageTap = {
   type: 'tap'
-  enable: boolean
+  /** longest side (px) and rate of the frame copies, null to stop */
+  request: { maxSide: number; fps: number } | null
 }
 type WorkerMessageUnion =
   | WorkerMessageInit
@@ -39,9 +40,6 @@ type WorkerMessageUnion =
   | WorkerMessageFixedSize
   | WorkerMessageResetMode
   | WorkerMessageTap
-
-/** longest side of the frame copies sent back to the page while the tap is on */
-const TAP_MAX_SIDE = 960
 
 interface Vec2 {
   x: number
@@ -325,8 +323,9 @@ class StreamRenderer {
   private blurredCanvas: CanvasPair | null = null
   private streamRendererImageDecoderMode: boolean = false
   private drawState: DrawStateUnion = { mode: 'original' }
-  /** when on, a small copy of each decoded frame is posted back to the page (see src/util/streamTap.ts) */
-  tapEnabled = false
+  /** when set, small copies of the decoded frames are posted back to the page (see src/util/streamTap.ts) */
+  tap: { maxSide: number; fps: number } | null = null
+  private lastTap = 0
 
   private config: StreamConfig = {
     enableBlurredBackgroundStream: false,
@@ -452,10 +451,16 @@ class StreamRenderer {
           break
       }
 
-      if (this.tapEnabled) {
+      // throttled independently of the stream rate
+      if (this.tap && ts - this.lastTap >= 1000 / this.tap.fps) {
+        this.lastTap = ts
         const size = getDrawableSize(bitmap)
-        const k = Math.min(1, TAP_MAX_SIDE / Math.max(size.width, size.height))
-        const copy = await createImageBitmap(bitmap, { resizeWidth: Math.round(size.width * k), resizeHeight: Math.round(size.height * k) })
+        const k = Math.min(1, this.tap.maxSide / Math.max(size.width, size.height))
+        const copy = await createImageBitmap(bitmap, {
+          resizeWidth: Math.round(size.width * k),
+          resizeHeight: Math.round(size.height * k),
+          resizeQuality: 'low',
+        })
         self.postMessage({ type: 'tap-frame', bitmap: copy }, { transfer: [copy] })
       }
 
@@ -543,7 +548,7 @@ self.onmessage = async (ev: MessageEvent<WorkerMessageUnion>) => {
       }
 
       case 'tap': {
-        renderer.tapEnabled = data.enable
+        renderer.tap = data.request
         break
       }
 
