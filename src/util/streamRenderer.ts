@@ -28,7 +28,20 @@ type WorkerMessageFixedSize = {
 type WorkerMessageResetMode = {
   type: 'resetMode'
 }
-type WorkerMessageUnion = WorkerMessageInit | WorkerMessageFrame | WorkerMessageOverlay | WorkerMessageFixedSize | WorkerMessageResetMode
+type WorkerMessageTap = {
+  type: 'tap'
+  enable: boolean
+}
+type WorkerMessageUnion =
+  | WorkerMessageInit
+  | WorkerMessageFrame
+  | WorkerMessageOverlay
+  | WorkerMessageFixedSize
+  | WorkerMessageResetMode
+  | WorkerMessageTap
+
+/** longest side of the frame copies sent back to the page while the tap is on */
+const TAP_MAX_SIDE = 960
 
 interface Vec2 {
   x: number
@@ -312,6 +325,8 @@ class StreamRenderer {
   private blurredCanvas: CanvasPair | null = null
   private streamRendererImageDecoderMode: boolean = false
   private drawState: DrawStateUnion = { mode: 'original' }
+  /** when on, a small copy of each decoded frame is posted back to the page (see src/util/streamTap.ts) */
+  tapEnabled = false
 
   private config: StreamConfig = {
     enableBlurredBackgroundStream: false,
@@ -437,6 +452,13 @@ class StreamRenderer {
           break
       }
 
+      if (this.tapEnabled) {
+        const size = getDrawableSize(bitmap)
+        const k = Math.min(1, TAP_MAX_SIDE / Math.max(size.width, size.height))
+        const copy = await createImageBitmap(bitmap, { resizeWidth: Math.round(size.width * k), resizeHeight: Math.round(size.height * k) })
+        self.postMessage({ type: 'tap-frame', bitmap: copy }, { transfer: [copy] })
+      }
+
       // update blurred canvas if enabled and interval passed
       if (this.config.enableBlurredBackgroundStream && this.blurredCanvas) {
         const now = performance.now()
@@ -517,6 +539,11 @@ self.onmessage = async (ev: MessageEvent<WorkerMessageUnion>) => {
       case 'fixedSize': {
         console.log('setting fixedSize draw mode', data)
         await renderer.setFixedSize(data.fixedSize)
+        break
+      }
+
+      case 'tap': {
+        renderer.tapEnabled = data.enable
         break
       }
 

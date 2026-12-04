@@ -1,5 +1,5 @@
 <template>
-  <q-page id="index-page" class="q-pa-none full-height" :class="{ 'lk-guest': lkGuestUi }">
+  <q-page id="index-page" class="q-pa-none full-height" :class="{ 'lk-guest': lkGuestUi }" :style="lkGuestUi ? lkTheme : undefined">
     <preview-stream
       v-if="showPreviewThrottled"
       :index_device="configurationStore.configuration.cameras.index_backend_video"
@@ -25,7 +25,7 @@
 
     <!-- layer display the countdown timer -->
     <div
-      v-if="stateStore.isStateCountdown"
+      v-if="stateStore.isStateCountdown && !lkGuestUi"
       id="frontpage-countdown"
       class="full-height full-width column justify-center content-center"
       style="position: absolute"
@@ -42,8 +42,17 @@
     <!-- eslint-disable-next-line vue/no-v-html -->
     <div v-if="stateStore.isStateIdle && !lkGuestUi" id="frontpage_text" v-html="configurationStore.configuration.uisettings.FRONTPAGE_TEXT"></div>
 
+    <!-- LK guest UI: frame with the live camera in the current pose's slot, LK countdown -->
+    <LkCapture v-if="lkGuestUi && (stateStore.isStateCountdown || stateStore.isStateCapture)" />
+
     <!-- dialog for approval -->
-    <div v-if="stateStore.isStateApproval && stateStore.jobmodel.approval_id">
+    <LkApproval
+      v-if="lkGuestUi && stateStore.isStateApproval && stateStore.jobmodel.approval_id"
+      :approval-id="stateStore.jobmodel.approval_id"
+      :number-captures-taken="stateStore.jobmodel.number_captures_taken"
+      :total-captures-to-take="stateStore.jobmodel.total_captures_to_take"
+    />
+    <div v-else-if="stateStore.isStateApproval && stateStore.jobmodel.approval_id">
       <MediaItemApprovalViewer
         :approval_id="stateStore.jobmodel.approval_id"
         :number_captures_taken="stateStore.jobmodel.number_captures_taken"
@@ -124,6 +133,9 @@ import type { TriggerSchema } from '@/types/trigger-schema'
 import { default as FrontpageTriggerButtons } from '@/components/FrontpageTriggerButtons.vue'
 import { default as PreviewStream } from '@/components/PreviewStream.vue'
 import LkGuestFlow from '@/components/lkbooth/LkGuestFlow.vue'
+import LkCapture from '@/components/lkbooth/LkCapture.vue'
+import LkApproval from '@/components/lkbooth/LkApproval.vue'
+import { useLkTheme } from '@/components/lkbooth/useLkTheme'
 import _ from 'lodash'
 import MediaItemApprovalViewer from '@/components/MediaItemApprovalViewer.vue'
 import MediaItemPreviewViewer from '@/components/MediaItemPreviewViewer.vue'
@@ -168,6 +180,7 @@ const triggerButtons = computed(() => {
 })
 
 const lkGuestUi = computed(() => configurationStore.configuration.uisettings.lkbooth_guest_ui === true)
+const lkTheme = useLkTheme()
 
 const adminButtonInvisible = computed(() => {
   return configurationStore.configuration.uisettings.admin_button_invisible

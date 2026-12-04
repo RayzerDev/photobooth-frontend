@@ -8,17 +8,28 @@
   />
   <LkFormatChooser v-else-if="step === 'format'" :groups="groups" @choose="chooseGroup" @back="step = 'attract'" @interaction="restart" />
   <LkAttractScreen v-else @start="start" />
+  <LkIdleScreen v-if="showIdle" @wake="showIdle = false" />
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useTimeoutFn } from '@vueuse/core'
+import { useIdle, useTimeoutFn } from '@vueuse/core'
 import { useConfigurationStore } from '@/stores/configuration-store'
 import type { TriggerSchema } from '@/types/trigger-schema'
 import LkAttractScreen from './LkAttractScreen.vue'
 import LkFormatChooser from './LkFormatChooser.vue'
 import LkFrameCarousel from './LkFrameCarousel.vue'
-import { type ImageSizes, type LkChoice, type LkGroup, LK_CHOOSER_IDLE_S, buildChoices, frameUrlsOf, groupChoices } from './lkbooth'
+import LkIdleScreen from './LkIdleScreen.vue'
+import {
+  type ImageSizes,
+  type LkChoice,
+  type LkGroup,
+  LK_CHOOSER_IDLE_S,
+  LK_IDLE_ATTRACT_S,
+  buildChoices,
+  frameUrlsOf,
+  groupChoices,
+} from './lkbooth'
 
 /**
  * LK Booth guest flow shown on the idle frontpage instead of the trigger buttons:
@@ -53,6 +64,14 @@ const group = computed(() => groups.value.find(g => g.key === groupKey.value))
 
 const { start: restart, stop } = useTimeoutFn(() => (step.value = 'attract'), LK_CHOOSER_IDLE_S * 1000, { immediate: false })
 watch(step, value => (value === 'attract' ? stop() : restart()))
+
+// idle screen after LK_IDLE_ATTRACT_S without any input on the home screen; it stays until tapped (its own tap must not
+// reach the attract screen below, so it is not hidden on the first pointer event like useIdle would)
+const showIdle = ref(false)
+const { idle } = useIdle(LK_IDLE_ATTRACT_S * 1000)
+watch(idle, value => {
+  if (value && step.value === 'attract') showIdle.value = true
+})
 
 const choose = (choice: LkChoice) => {
   step.value = 'attract'

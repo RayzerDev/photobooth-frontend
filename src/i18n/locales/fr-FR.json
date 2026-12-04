@@ -291,5 +291,17 @@
   "LK_GROUP_3D": "3D",
   "LK_PREVIOUS_FRAME": "Cadre précédent",
   "LK_NEXT_FRAME": "Cadre suivant",
-  "LK_GO": "C'est parti"
+  "LK_GO": "C'est parti",
+  "LK_POSE_X_OF_Y": "Pose {no}/{total}",
+  "LK_APPROVAL_QUESTION": "On la garde ?",
+  "LK_APPROVAL_KEEP": "Garder",
+  "LK_APPROVAL_RETRY": "Refaire",
+  "LK_APPROVAL_ABORT": "Annuler",
+  "LK_RESULT_TITLE": "Votre photo",
+  "LK_RESULT_SCAN": "Scannez pour récupérer votre photo",
+  "LK_PRINT": "Imprimer",
+  "LK_RESULT_DONE": "Terminer",
+  "LK_BRAND_TITLE": "Vous aimez cette borne ?",
+  "LK_BRAND_SUBTITLE": "Réservez-la pour votre événement.",
+  "LK_BRAND_SCAN": "Scannez pour réserver"
 }

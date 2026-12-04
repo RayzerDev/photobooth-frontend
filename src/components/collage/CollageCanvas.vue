@@ -33,7 +33,10 @@
             zIndex: slot.zIndex,
           }"
         >
-          <img class="collage-canvas__cover" :src="slot.image" alt="" draggable="false" />
+          <!-- capture: 0-based pose number of a camera slot, null for a predefined image -->
+          <slot name="photo" :capture="slot.capture" :image="slot.image">
+            <img class="collage-canvas__cover" :src="slot.image" alt="" draggable="false" />
+          </slot>
         </div>
 
         <img v-if="frontUrl" class="collage-canvas__cover collage-canvas__front" :src="frontUrl" alt="" draggable="false" />
@@ -234,15 +237,17 @@ const slots = computed(() => {
     const predefined = userfileUrl(def.predefined_image)
     let image: string
     let label: string
+    let capture: number | null = null
     if (predefined) {
       image = predefined
       label = `${index + 1} ★`
     } else {
       captureNumber += 1
+      capture = captureNumber - 1
       image = sampleImages.length ? sampleImages[(captureNumber - 1) % sampleImages.length]! : placeholderImage(captureNumber)
       label = `${index + 1}`
     }
-    return { index, def, image, label, zIndex: 0 }
+    return { index, def, image, label, capture, zIndex: 0 }
   })
   // stable sort like python's sorted(): same layer keeps definition order
   ;[...list].sort((a, b) => a.def.pos_z - b.def.pos_z).forEach((slot, rank) => (slot.zIndex = rank + 1))

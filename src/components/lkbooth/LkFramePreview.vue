@@ -8,9 +8,15 @@
       :sample-images="slotImages"
       :editable="false"
       :show-outlines="false"
-    />
+    >
+      <template #photo="{ capture, image }">
+        <LkLiveSlot v-if="capture !== null && isLive(capture)" :number="capture + 1" />
+        <img v-else class="lk-preview__fill lk-preview__cover" :src="image" alt="" draggable="false" />
+      </template>
+    </CollageCanvas>
     <template v-else-if="choice.kind === 'image'">
-      <img class="lk-preview__fill lk-preview__cover" :src="slotImages[0]" alt="" draggable="false" />
+      <LkLiveSlot v-if="isLive(0)" :number="1" />
+      <img v-else class="lk-preview__fill lk-preview__cover" :src="slotImages[0]" alt="" draggable="false" />
       <img v-if="choice.frameUrl" class="lk-preview__fill lk-preview__contain" :src="choice.frameUrl" alt="" draggable="false" />
       <span v-else class="lk-preview__tag">{{ $t('LK_NO_FRAME') }}</span>
     </template>
@@ -23,9 +29,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import CollageCanvas from '@/components/collage/CollageCanvas.vue'
+import LkLiveSlot from './LkLiveSlot.vue'
 import { type LkChoice, emptySlotImage } from './lkbooth'
 
-const { choice } = defineProps<{ choice: LkChoice }>()
+/** live: which pose slots show the live camera: 'all', one 0-based pose number, or none (numbered empty slots) */
+const { choice, live = null } = defineProps<{ choice: LkChoice; live?: 'all' | number | null }>()
+const isLive = (capture: number) => live === 'all' || live === capture
 
 // empty numbered slots, one per pose (user decision: no sample photos)
 const slotImages = computed(() => {

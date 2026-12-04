@@ -4,7 +4,11 @@
       <router-view />
 
       <!-- in main layout (main app) always show the back button-->
-      <ReturnButton v-if="isSubPage" @trigger-return="$router.back()"></ReturnButton>
+      <!-- the LK result screen has its own way home -->
+      <ReturnButton
+        v-if="isSubPage && !(configurationStore.configuration.uisettings.lkbooth_guest_ui && route.name === 'itempresenter')"
+        @trigger-return="$router.back()"
+      ></ReturnButton>
 
       <!-- go back to index after inactivity. matched[0] is / or /standalone so always the parent most of the current entry path -->
       <RouteAfterTimeout
@@ -13,11 +17,12 @@
         :timeout-ms="configurationStore.configuration.uisettings.show_frontpage_timeout * 60 * 1000"
       ></RouteAfterTimeout>
 
-      <!-- auto-start slideshow after timeout -->
+      <!-- auto-start slideshow after timeout (never with the LK guest UI: its idle screen shows no guest photos) -->
       <RouteAfterTimeout
         v-if="
           !isSubPage &&
           !route.meta.standbyMode &&
+          !configurationStore.configuration.uisettings.lkbooth_guest_ui &&
           configurationStore.configuration.uisettings.enable_automatic_slideshow &&
           mediacollectionStore.collection_number_of_items > 0
         "

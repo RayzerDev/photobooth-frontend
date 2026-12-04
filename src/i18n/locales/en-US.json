@@ -294,5 +294,17 @@
   "LK_GROUP_3D": "3D",
   "LK_PREVIOUS_FRAME": "Previous frame",
   "LK_NEXT_FRAME": "Next frame",
-  "LK_GO": "Let's go"
+  "LK_GO": "Let's go",
+  "LK_POSE_X_OF_Y": "Pose {no}/{total}",
+  "LK_APPROVAL_QUESTION": "Keep this one?",
+  "LK_APPROVAL_KEEP": "Keep",
+  "LK_APPROVAL_RETRY": "Retake",
+  "LK_APPROVAL_ABORT": "Cancel",
+  "LK_RESULT_TITLE": "Your photo",
+  "LK_RESULT_SCAN": "Scan to get your photo",
+  "LK_PRINT": "Print",
+  "LK_RESULT_DONE": "Done",
+  "LK_BRAND_TITLE": "Like this photo booth?",
+  "LK_BRAND_SUBTITLE": "Book it for your own event.",
+  "LK_BRAND_SCAN": "Scan to book"
 }

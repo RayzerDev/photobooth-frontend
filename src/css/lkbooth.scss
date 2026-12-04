@@ -22,6 +22,8 @@
 $lk-ink: #000;
 $lk-paper: #fff;
 $lk-accent: var(--q-primary);
+$lk-on-accent: var(--lk-on-accent, #fff);
+$lk-shadow-lg: 8px 8px 0 $lk-ink;
 $lk-border: 2px solid $lk-ink;
 $lk-shadow: 3px 3px 0 $lk-ink;
 $lk-serif: 'LK Fraunces', Georgia, serif;

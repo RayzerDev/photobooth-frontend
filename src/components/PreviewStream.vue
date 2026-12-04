@@ -11,6 +11,7 @@ import { onMounted, onUnmounted, watch, watchEffect, ref, computed } from 'vue'
 import { useWebSocket, useDocumentVisibility, useDebounceFn } from '@vueuse/core'
 import type { UiFrameOverlay } from '@/dto/generated'
 import type { Size2D } from '@/util/streamRenderer.ts'
+import { publishStreamFrame, streamTapListeners } from '@/util/streamTap'
 
 function useStallDetector(ms: number) {
   const fn = useDebounceFn(() => {}, ms)
@@ -116,9 +117,16 @@ streamRenderer.onmessage = ev => {
 
     return
   }
+  if (msg?.type === 'tap-frame') {
+    publishStreamFrame(msg.bitmap)
+    return
+  }
   // other worker messages like stats or errors
   console.log(ev.data)
 }
+// frame copies for other components only while someone listens (LK Booth guest UI), no cost otherwise
+watch(streamTapListeners, n => streamRenderer.postMessage({ type: 'tap', enable: n > 0 }), { immediate: true })
+
 watch(visibility, currentVisibility => {
   if (currentVisibility === 'hidden') {
     console.log('The document is now hidden!')

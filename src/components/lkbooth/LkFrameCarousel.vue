@@ -17,7 +17,8 @@
           <div v-for="(choice, i) in group.choices" :key="`${choice.trigger.action}-${choice.trigger.config_index}`" class="lk-carousel__slide">
             <!-- only the current slide and its neighbours are rendered -->
             <div v-if="Math.abs(i - index) <= 1" class="lk-carousel__frame" :style="frameSize(choice.aspect)">
-              <LkFramePreview :choice="choice" />
+              <!-- the live camera only in the current slide, neighbours keep their numbered empty slots -->
+              <LkFramePreview :choice="choice" :live="i === index ? 'all' : null" />
             </div>
           </div>
         </div>

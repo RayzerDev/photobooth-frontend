@@ -4,7 +4,7 @@
       <!-- v-if above is guard to hide all content that would fail if no currentMediaitem is avail -->
       <q-header class="bg-primary text-white">
         <HeaderCountdownTimer
-          v-if="headercountdowntimer"
+          v-if="headercountdowntimer && !lkResult"
           :duration="configurationStore.configuration.uisettings.AUTOCLOSE_NEW_ITEM_ARRIVED"
           @trigger-timeout="$router.push({ path: '/' })"
         ></HeaderCountdownTimer>
@@ -35,7 +35,19 @@
 
       <q-page-container class="q-pa-none galleryimagedetail full-height">
         <q-page class="full-height">
-          <template v-if="itemPresenterMode">
+          <!-- LK guest UI result screen: photo, QR code, print, automatic return home -->
+          <LkResult
+            v-if="lkResult"
+            :item="currentMediaitem"
+            :is-processing="processingItemIds.includes(currentMediaitem.id)"
+            :qr-urls="qrShareUrls"
+            :show-share="
+              configurationStore.configuration.uisettings.gallery_show_shareprint && configurationStore.configuration.share.sharing_enabled
+            "
+            @share="doShareAction"
+            @done="$router.push({ path: '/' })"
+          />
+          <template v-else-if="itemPresenterMode">
             <MediaItemPreviewViewer
               :item="currentMediaitem"
               :is-processing="processingItemIds.includes(currentMediaitem.id)"
@@ -135,6 +147,7 @@ import { type ShareSchema } from '@/components/ShareTriggerButtons.vue'
 import { remoteProcedureCall, _fetch } from '@/util/fetch_api.js'
 import { watchDebounced } from '@vueuse/core'
 import { default as MediaItemPreviewViewer } from '@/components/MediaItemPreviewViewer.vue'
+import LkResult from '@/components/lkbooth/LkResult.vue'
 
 const { t } = useI18n()
 const $q = useQuasar()
@@ -174,6 +187,7 @@ onBeforeUnmount(() => {
 const onCarouselTransition = (newMediaitemId: string | number) => {
   selectedMediaitemId.value = newMediaitemId as string
 }
+const lkResult = computed(() => props.itemPresenterMode && configurationStore.configuration.uisettings.lkbooth_guest_ui === true)
 const currentMediaitem = computed(() => (selectedMediaitemId.value ? getMediaitemById(selectedMediaitemId.value) : null))
 
 const lastActionTriggerButton = computed<TriggerSchema | null>(() => {

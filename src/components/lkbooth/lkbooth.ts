@@ -1,10 +1,35 @@
 import { isEmpty } from 'lodash'
-import type { GroupActions } from '@/dto/generated'
+import type { GroupActions, ShareConfigurationSet } from '@/dto/generated'
 import type { TriggerSchema } from '@/types/trigger-schema'
 import { type CollageProcessing, userfileUrl } from '@/components/collage/collage'
 
 /** seconds without interaction on the format / frame steps before going back to the attract screen */
 export const LK_CHOOSER_IDLE_S = 45
+/** seconds without interaction on the home screen before the fullscreen idle screen (branding + ads) shows */
+export const LK_IDLE_ATTRACT_S = 60
+/** seconds before the result screen goes back home when uisettings.AUTOCLOSE_NEW_ITEM_ARRIVED is not set */
+export const LK_RESULT_RETURN_S = 60
+
+/**
+ * Parameters
+ * - color: CSS hex colour (#rgb or #rrggbb), the event accent (uisettings.PRIMARY_COLOR)
+ *
+ * What it does
+ * Picks the text colour readable on the accent: black on light accents (relative luminance > 0.6), else white.
+ *
+ * Output
+ * '#000' or '#fff' ('#fff' when the colour cannot be read).
+ */
+export const onAccentColor = (color: string): '#000' | '#fff' => {
+  let hex = color.trim().replace(/^#/, '')
+  if (/^[0-9a-f]{3}$/i.test(hex)) hex = hex.replace(/./g, c => c + c)
+  if (!/^[0-9a-f]{6}$/i.test(hex)) return '#fff'
+  const [r, g, b] = [0, 2, 4].map(i => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  }) as [number, number, number]
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.6 ? '#000' : '#fff'
+}
 
 /** one choice (= one action), built from a visible trigger and its action config */
 export type LkChoice =
@@ -46,27 +71,42 @@ export type ImageSizes = Record<string, { width: number; height: number }>
  * One LkChoice per visible trigger, in trigger order.
  */
 export const buildChoices = (actions: GroupActions, triggers: TriggerSchema[], frameSizes: ImageSizes = {}): LkChoice[] =>
-  triggers
-    .filter(t => t.show_button && !(isEmpty(t.title) && isEmpty(t.icon)))
-    .map((trigger): LkChoice => {
-      const type = trigger.action.replace(/^actions\//, '')
-      if (type === 'collage') {
-        const collage = actions.collage[trigger.config_index]?.processing
-        if (collage) return { kind: 'collage', trigger, collage, aspect: (collage.canvas_width || 1) / (collage.canvas_height || 1) }
-      }
-      if (type === 'image') {
-        const frame = actions.image[trigger.config_index]?.processing.img_frame
-        const frameUrl = frame?.enable ? userfileUrl(frame.image) : null
-        const size = frameUrl ? frameSizes[frameUrl] : undefined
-        return { kind: 'image', trigger, frameUrl, aspect: size ? size.width / size.height : LANDSCAPE }
-      }
-      return { kind: 'other', trigger, type, aspect: LANDSCAPE }
-    })
+  triggers.filter(t => t.show_button && !(isEmpty(t.title) && isEmpty(t.icon))).map(t => choiceOf(actions, t, frameSizes))
+
+/**
+ * Parameters
+ * - actions: configuration.actions
+ * - trigger: one trigger (visible or not)
+ * - frameSizes: natural sizes of image frames already loaded (url -> size)
+ *
+ * What it does
+ * Attaches to a trigger what is needed to preview its action.
+ *
+ * Output
+ * The LkChoice of the trigger.
+ */
+export const choiceOf = (actions: GroupActions, trigger: TriggerSchema, frameSizes: ImageSizes = {}): LkChoice => {
+  const type = actionTypeOf(trigger)
+  if (type === 'collage') {
+    const collage = actions.collage[trigger.config_index]?.processing
+    if (collage) return { kind: 'collage', trigger, collage, aspect: (collage.canvas_width || 1) / (collage.canvas_height || 1) }
+  }
+  if (type === 'image') {
+    const frame = actions.image[trigger.config_index]?.processing.img_frame
+    const frameUrl = frame?.enable ? userfileUrl(frame.image) : null
+    const size = frameUrl ? frameSizes[frameUrl] : undefined
+    return { kind: 'image', trigger, frameUrl, aspect: size ? size.width / size.height : LANDSCAPE }
+  }
+  return { kind: 'other', trigger, type, aspect: LANDSCAPE }
+}
+
+/** action type of a trigger: 'actions/collage' -> 'collage' (same names as jobmodel.typ) */
+export const actionTypeOf = (trigger: TriggerSchema) => trigger.action.replace(/^actions\//, '')
 
 /** urls of image frames whose size decides their orientation */
 export const frameUrlsOf = (choices: LkChoice[]): string[] => choices.flatMap(c => (c.kind === 'image' && c.frameUrl ? [c.frameUrl] : []))
 
-const capturesOf = (collage: CollageProcessing) => collage.merge_definition.filter(d => !d.predefined_image).length
+export const capturesOf = (collage: CollageProcessing) => collage.merge_definition.filter(d => !d.predefined_image).length
 
 const shapeOf = (choice: LkChoice, frameSizes: ImageSizes): LkGroupShape => {
   if (choice.kind === 'collage') {
@@ -134,4 +174,20 @@ export const emptySlotImage = (captureNumber: number): string => {
 <text x="750" y="640" font-family="Georgia, serif" font-size="420" font-weight="900" text-anchor="middle" fill="#000" fill-opacity="0.22">${captureNumber}</text>
 </svg>`
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+}
+
+/**
+ * Parameters
+ * - action: one share action of configuration.share.actions
+ *
+ * What it does
+ * Tells a print action from other share actions (mail, upload...): its command uses the printer name or lp/lpr,
+ * or its button shows the print icon.
+ *
+ * Output
+ * true for a print action.
+ */
+export const isPrintAction = (action: ShareConfigurationSet): boolean => {
+  const command = action.processing.share_command ?? ''
+  return command.includes('{printer_name}') || /^\s*lpr?\b/.test(command) || action.trigger.ui_trigger.icon === 'print'
 }
