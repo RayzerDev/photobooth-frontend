@@ -1,13 +1,16 @@
 <template>
-  <!-- framed view: the frame of the running collage with the live camera in the current pose's slot -->
+  <!-- framed view: the live camera large, cropped like the current pose's slot; the whole frame as a small map beside it -->
   <section v-if="framed" class="lk-capture">
     <div ref="stage" class="lk-capture__stage">
       <div class="lk-capture__frame" :style="frameSize">
-        <LkFramePreview :choice="framed.choice" :live="framed.pose" />
+        <LkLiveSlot :key="framed.pose" :number="framed.pose + 1" />
       </div>
     </div>
     <aside class="lk-capture__side">
       <p class="lk-capture__pose">{{ $t('LK_POSE_X_OF_Y', { no: framed.pose + 1, total: framed.total }) }}</p>
+      <div v-if="framed.total > 1" class="lk-capture__map" :style="{ aspectRatio: framed.choice.aspect }">
+        <LkFramePreview :choice="framed.choice" />
+      </div>
       <LkCountdown v-if="countdown" :key="countdownKey" v-bind="countdown" />
     </aside>
   </section>
@@ -28,12 +31,15 @@ import { useStateStore } from '@/stores/state-store'
 import { useConfigurationStore } from '@/stores/configuration-store'
 import LkCountdown from './LkCountdown.vue'
 import LkFramePreview from './LkFramePreview.vue'
+import LkLiveSlot from './LkLiveSlot.vue'
 import { actionTypeOf, capturesOf, choiceOf } from './lkbooth'
 
 /**
  * LK view during countdown and capture. For a collage started from this screen (mainStore.lastAction of the same type
  * as jobmodel.typ), the frame is shown with the live camera in the slot of the current pose: camera slots are
  * merge_definition without predefined_image, indexed by number_captures_taken (like the backend's collage.py).
+ * Only the current pose is shown large (guests stand far away, the whole frame made them too small to see themselves);
+ * the frame stays visible as a small map of the poses.
  * Otherwise the upstream liveview stays visible behind the LK countdown.
  */
 const { t } = useI18n()
@@ -50,7 +56,11 @@ const framed = computed(() => {
   const total = capturesOf(choice.collage)
   // a frame whose camera slots do not match the job is not the running action
   if (total < 1 || total !== job.total_captures_to_take) return null
-  return { choice, total, pose: Math.min(job.number_captures_taken, total - 1) }
+  const pose = Math.min(job.number_captures_taken, total - 1)
+  const slot = choice.collage.merge_definition.filter(d => !d.predefined_image)[pose]
+  // the photo fills the slot's box (a rotated slot turns the whole box, like CollageCanvas)
+  const aspect = slot && slot.width > 0 && slot.height > 0 ? slot.width / slot.height : choice.aspect
+  return { choice, total, pose, aspect }
 })
 
 const poseLabel = computed(() => {
@@ -71,11 +81,11 @@ const countdown = computed(() =>
 // restart the countdown for each pose
 const countdownKey = computed(() => `${stateStore.jobmodel.number_captures_taken}-${stateStore.jobmodel.duration}`)
 
-// largest box of the frame's ratio fitting the stage, with room for the border and shadow
+// largest box of the pose slot's ratio fitting the stage, with room for the border and shadow
 const stage = ref<HTMLElement | null>(null)
 const { width, height } = useElementSize(stage)
 const frameSize = computed(() => {
-  const aspect = framed.value?.choice.aspect ?? 1
+  const aspect = framed.value?.aspect ?? 1
   const h = Math.max(0, Math.min(height.value - 16, (width.value - 16) / aspect))
   return { width: `${h * aspect}px`, height: `${h}px` }
 })
@@ -101,6 +111,8 @@ const frameSize = computed(() => {
   justify-content: center;
 }
 .lk-capture__frame {
+  position: relative;
+  overflow: hidden;
   border: lk.$lk-border;
   box-shadow: lk.$lk-shadow;
 }
@@ -110,6 +122,11 @@ const frameSize = computed(() => {
   flex-direction: column;
   justify-content: center;
   gap: lk.fl(40px);
+}
+.lk-capture__map {
+  max-width: 100%;
+  max-height: 40vh;
+  border: lk.$lk-border;
 }
 .lk-capture__pose {
   margin: 0;
@@ -147,6 +164,9 @@ const frameSize = computed(() => {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+  }
+  .lk-capture__map {
+    max-height: 20vh;
   }
 }
 </style>
