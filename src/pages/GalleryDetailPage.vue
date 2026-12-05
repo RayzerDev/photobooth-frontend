@@ -60,7 +60,7 @@
             :done-label="$t('LK_BACK_TO_ALBUM')"
             :auto-return="false"
             @share="doShareAction"
-            @done="$router.push({ path: '/gallery' })"
+            @done="backToAlbum"
           >
             <template #photo>
               <PageCarouselView
@@ -255,6 +255,13 @@ const onCarouselTransition = (newMediaitemId: string | number) => {
 }
 const lkGuestUi = computed(() => configurationStore.configuration.uisettings.lkbooth_guest_ui === true)
 const lkConfirmDelete = ref(false)
+// Back to the album without stacking a new history entry: the gallery's own back button
+// (router.back) would otherwise reopen this photo, and loop between album and photo.
+const backToAlbum = () => {
+  const previous = window.history.state?.back
+  if (typeof previous === 'string' && previous.endsWith('/gallery')) router.back()
+  else void router.replace({ path: '/gallery' })
+}
 const lkResult = computed(() => props.itemPresenterMode && configurationStore.configuration.uisettings.lkbooth_guest_ui === true)
 const currentMediaitem = computed(() => (selectedMediaitemId.value ? getMediaitemById(selectedMediaitemId.value) : null))
 // strip sheet: the copies dialog says one print = 2 strips and counts for 2
