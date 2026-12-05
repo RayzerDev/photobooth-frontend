@@ -66,3 +66,25 @@ $lk-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
     transition: none;
   }
 }
+
+// "touch to start" call to action: plain white type on a dark veil, readable over the liveview and every idle
+// slide, gently pulsing (no border, no hard shadow)
+@mixin lk-cta {
+  padding: fl(22px) fl(48px) fl(18px);
+  background: rgba(0, 0, 0, 0.82);
+  color: $lk-paper;
+  font: 700 fl(52px)/1 $lk-sans;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  backdrop-filter: blur(6px);
+  animation: lk-cta-pulse 2.4s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@keyframes lk-cta-pulse {
+  50% {
+    scale: 1.04;
+  }
+}

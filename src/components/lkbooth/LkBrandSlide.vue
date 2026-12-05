@@ -50,12 +50,9 @@ import { LK_SITE_QR_URL } from './lkAds'
   font: 700 lk.fl(44px)/1.15 lk.$lk-sans;
 }
 .lk-brand__site {
-  display: inline-block;
   margin: lk.fl(40px) 0 0;
-  padding: lk.fl(10px) lk.fl(18px) 8px;
-  border: lk.$lk-border;
-  background: #fcd34d;
-  font: 700 lk.fl(40px)/1 lk.$lk-mono;
+  font: 700 lk.fl(48px)/1 lk.$lk-sans;
+  letter-spacing: 0.01em;
 }
 .lk-brand__qr {
   margin: 0;

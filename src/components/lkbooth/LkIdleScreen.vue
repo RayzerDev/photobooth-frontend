@@ -19,10 +19,7 @@
       </span>
     </Transition>
 
-    <span class="lk-idle__band">
-      <span class="lk-idle__mark" aria-hidden="true" />
-      <span class="lk-idle__text">{{ $t('LK_TOUCH_TO_START') }}</span>
-    </span>
+    <span class="lk-idle__band">{{ $t('LK_TOUCH_TO_START') }}</span>
   </button>
 </template>
 
@@ -104,7 +101,7 @@ $band-room: lk.fl(220px);
   -webkit-tap-highlight-color: transparent;
 
   &:focus-visible .lk-idle__band {
-    outline: 3px solid lk.$lk-accent;
+    outline: 3px solid lk.$lk-paper;
     outline-offset: 6px;
   }
 }
@@ -144,6 +141,8 @@ $band-room: lk.fl(220px);
   // the admin's html keeps its structure but takes the LK type, black on the white card
   :deep(*) {
     position: static !important;
+    transform: none !important;
+    text-align: left !important;
     margin: 0;
     font-family: inherit !important;
     color: inherit !important;
@@ -188,29 +187,12 @@ $band-room: lk.fl(220px);
 }
 
 .lk-idle__band {
+  @include lk.lk-cta;
   position: absolute;
   left: 50%;
-  bottom: lk.fl(64px);
+  bottom: lk.fl(56px);
   z-index: 1;
-  display: flex;
-  align-items: stretch;
   transform: translateX(-50%);
-  border: 3px solid lk.$lk-ink;
-  background: lk.$lk-paper;
-  color: lk.$lk-ink;
-  box-shadow: 8px 8px 0 lk.$lk-ink;
-}
-.lk-idle__mark {
-  width: 56px;
-  border-right: 3px solid lk.$lk-ink;
-  background: lk.$lk-accent;
-}
-.lk-idle__text {
-  padding: lk.fl(24px) lk.fl(40px) lk.fl(20px);
-  font: 900 lk.fl(64px)/1 lk.$lk-serif;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-  white-space: nowrap;
 }
 .lk-idle-fade-enter-active,
 .lk-idle-fade-leave-active {
