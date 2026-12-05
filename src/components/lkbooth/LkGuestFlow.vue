@@ -98,15 +98,15 @@ const start = () => {
 .lk-guest {
   #frontpage-button-to-gallery,
   #frontpage-button-to-admin {
-    min-height: 56px;
-    padding: 0 20px;
+    min-height: 64px;
+    padding: 0 lk.fl(20px);
     border: lk.$lk-border;
     border-radius: 0;
     background: lk.$lk-paper !important;
     color: lk.$lk-ink !important;
     box-shadow: lk.$lk-shadow;
     backdrop-filter: none;
-    font: 700 20px/1 lk.$lk-mono;
+    font: 700 lk.fl(20px)/1 lk.$lk-mono;
     letter-spacing: 0.04em;
     text-transform: uppercase;
 
@@ -117,7 +117,7 @@ const start = () => {
       border-radius: 0;
     }
     .q-icon {
-      font-size: 32px;
+      font-size: lk.fl(32px);
     }
     &:active {
       transform: translate(3px, 3px);

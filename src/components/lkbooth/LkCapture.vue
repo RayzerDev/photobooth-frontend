@@ -88,8 +88,8 @@ const frameSize = computed(() => {
   position: fixed;
   inset: 0;
   display: flex;
-  gap: 64px;
-  padding: 48px 64px;
+  gap: lk.fl(64px);
+  padding: lk.fl(48px) lk.fl(64px);
   background: lk.$lk-paper;
   color: lk.$lk-ink;
 }
@@ -105,33 +105,48 @@ const frameSize = computed(() => {
   box-shadow: lk.$lk-shadow;
 }
 .lk-capture__side {
-  flex: 0 0 360px;
+  flex: 0 0 lk.fl(360px);
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 40px;
+  gap: lk.fl(40px);
 }
 .lk-capture__pose {
   margin: 0;
-  font: 900 88px/1 lk.$lk-serif;
+  font: 900 lk.fl(88px)/1 lk.$lk-serif;
   letter-spacing: -0.02em;
   text-transform: uppercase;
 }
 .lk-capture-overlay {
   position: fixed;
   right: 64px;
-  bottom: 64px;
+  bottom: lk.fl(64px);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 24px;
+  gap: lk.fl(24px);
   pointer-events: none;
 }
 .lk-capture__pose--boxed {
-  padding: 12px 20px 8px;
+  padding: lk.fl(12px) lk.fl(20px) 8px;
   border: lk.$lk-border;
   background: lk.$lk-paper;
   box-shadow: lk.$lk-shadow;
-  font-size: 56px;
+  font-size: lk.fl(56px);
+}
+// portrait: frame on top, pose and countdown side by side underneath
+@media (orientation: portrait) {
+  .lk-capture {
+    flex-direction: column;
+  }
+  .lk-capture__stage {
+    min-height: 0;
+  }
+  .lk-capture__side {
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
 }
 </style>

@@ -39,7 +39,7 @@ const groupLabel = useGroupLabel()
   flex-wrap: wrap;
   align-content: center;
   justify-content: center;
-  gap: 40px;
+  gap: lk.fl(40px);
   width: 100%;
 }
 .lk-format {
@@ -48,20 +48,20 @@ const groupLabel = useGroupLabel()
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 20px;
-  width: 360px;
-  min-height: 380px;
-  padding: 32px 24px;
+  gap: lk.fl(20px);
+  width: lk.fl(360px);
+  min-height: lk.fl(380px);
+  padding: lk.fl(32px) lk.fl(24px);
   font: inherit;
 }
 .lk-format__label {
-  font: 900 44px/1 lk.$lk-serif;
+  font: 900 lk.fl(44px)/1 lk.$lk-serif;
   letter-spacing: -0.01em;
   text-align: center;
   text-transform: uppercase;
 }
 .lk-format__count {
-  font: 700 20px/1 lk.$lk-mono;
+  font: 700 lk.fl(20px)/1 lk.$lk-mono;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }

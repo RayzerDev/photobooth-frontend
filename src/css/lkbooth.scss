@@ -1,3 +1,4 @@
+@use 'sass:math';
 // LK Booth guest UI tokens (lk_booth DESIGN.md): black on white, 2px black borders, hard offset shadows, zero radius.
 // Imported only by src/components/lkbooth/*, every class is prefixed .lk-
 @font-face {
@@ -29,6 +30,15 @@ $lk-shadow: 3px 3px 0 $lk-ink;
 $lk-serif: 'LK Fraunces', Georgia, serif;
 $lk-sans: 'LK Space Grotesk', system-ui, sans-serif;
 $lk-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+// fluid size: the design value at the 1920x1200 reference (shorter side 1200px), scaled with the shorter side of the
+// screen down to $min (half by default) so the same layout fits 1024x600 and portrait screens
+@function fl($px, $min: null) {
+  @if $min == null {
+    $min: round($px * 0.5);
+  }
+  @return clamp(#{$min}, #{math.div($px, 12px)}vmin, #{$px});
+}
 
 // pressable surface: hard shadow, pressed = shifted onto its shadow
 @mixin lk-pressable {

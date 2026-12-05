@@ -1,11 +1,14 @@
 <template>
   <section class="lk-result" :style="theme" @pointerdown="restart">
-    <div class="lk-result__photo">
-      <MediaItemPreviewViewer :item="item" :is-processing="isProcessing" />
+    <div class="lk-result__photo" :class="{ 'lk-result__photo--strips': isStrip && !$slots.photo }">
+      <!-- gallery: its swipeable carousel; result: the photo, a strip sheet shown as its two printed strips -->
+      <slot name="photo">
+        <MediaItemPreviewViewer v-for="copy in isStrip ? 2 : 1" :key="copy" :item="item" :is-processing="isProcessing" />
+      </slot>
     </div>
 
     <aside class="lk-result__side">
-      <h1 class="lk-result__title">{{ $t('LK_RESULT_TITLE') }}</h1>
+      <h1 class="lk-result__title">{{ title ?? $t('LK_RESULT_TITLE') }}</h1>
 
       <figure v-if="qrUrl" class="lk-result__qr">
         <qrcode-vue :value="qrUrl" :margin="2" :size="400" level="M" render-as="svg" class="lk-result__code" />
@@ -24,9 +27,14 @@
           <q-icon name="sym_o_print" size="32px" />
           {{ button.label }}
         </button>
+        <p v-if="isStrip && printButtons.length" class="lk-result__strips">{{ $t('LK_STRIPS_NOTE') }}</p>
+        <p v-if="printButtons.length && printsRemaining !== null" class="lk-result__remaining">
+          {{ $t('LK_PRINTS_REMAINING', { n: printsRemaining }, printsRemaining) }}{{ isStrip ? ` · ${$t('LK_STRIP_USES_2')}` : '' }}
+        </p>
+        <slot name="secondary" />
         <button type="button" class="lk-btn lk-result__done" @click="emit('done')">
-          {{ $t('LK_RESULT_DONE') }}
-          <span class="lk-result__timer" :style="{ transform: `scaleX(${remaining / timeoutS})` }" aria-hidden="true" />
+          {{ doneLabel ?? $t('LK_RESULT_DONE') }}
+          <span v-if="autoReturn" class="lk-result__timer" :style="{ transform: `scaleX(${remaining / timeoutS})` }" aria-hidden="true" />
         </button>
       </div>
     </aside>
@@ -40,20 +48,32 @@ import QrcodeVue from 'qrcode.vue'
 import type { MediaitemPublic } from '@/dto/generated'
 import MediaItemPreviewViewer from '@/components/MediaItemPreviewViewer.vue'
 import { useConfigurationStore } from '@/stores/configuration-store'
+import { useMainStore } from '@/stores/main-store'
 import { isPrintableImage } from '@/util/media_is_type'
 import { LK_RESULT_RETURN_S, isPrintAction } from './lkbooth'
+import { STRIP_PRINT_WEIGHT, useIsStrip } from './useIsStrip'
 import { useLkTheme } from './useLkTheme'
 
 /**
- * LK result screen (item presenter): the new photo, a big QR code from the share download urls, a print button per
- * visible print share action (none when sharing is off or no print action exists), and an automatic return home after AUTOCLOSE_NEW_ITEM_ARRIVED seconds without a touch
- * (LK_RESULT_RETURN_S when not set).
+ * LK result screen (item presenter) and LK gallery detail: the photo, a big QR code from the share download urls, a
+ * print button per visible print share action (none when sharing is off or no print action exists), and, as the result
+ * screen, an automatic return home after AUTOCLOSE_NEW_ITEM_ARRIVED seconds without a touch (LK_RESULT_RETURN_S when
+ * not set). A strip sheet (one print = 2 strips) is shown as its two strips and said so next to the print buttons.
+ * The gallery passes its carousel in the photo slot and its delete / filters / download buttons in the secondary slot.
  */
-const { item, qrUrls, showShare } = defineProps<{
+const {
+  item,
+  qrUrls,
+  showShare,
+  autoReturn = true,
+} = defineProps<{
   item: MediaitemPublic
   isProcessing: boolean
   qrUrls: string[]
   showShare: boolean
+  title?: string
+  doneLabel?: string
+  autoReturn?: boolean
 }>()
 const emit = defineEmits<{ share: [configIndex: number]; done: [] }>()
 
@@ -61,6 +81,10 @@ const { t } = useI18n()
 const theme = useLkTheme()
 const configurationStore = useConfigurationStore()
 const uisettings = computed(() => configurationStore.configuration.uisettings)
+
+// global print limit of the LK fork (null: no limit): shown near the print buttons, which are off at 0
+const mainStore = useMainStore()
+const printsRemaining = computed(() => mainStore.information_interval.lkbooth_prints_remaining ?? null)
 
 const qrUrl = computed(() => qrUrls[0] ?? null)
 const qrCaption = computed(() => uisettings.value.qrcode_text_below?.trim() || t('LK_RESULT_SCAN'))
@@ -73,16 +97,24 @@ const printButtons = computed(() => {
   return prints.map(({ action, config_index }) => ({
     config_index,
     // one print action: the LK label; several: their own titles so guests can tell them apart
-    label: prints.length === 1 || !action.trigger.ui_trigger.title ? t('LK_PRINT') : action.trigger.ui_trigger.title,
-    disabled: (action.handles_images_only ?? false) && !isPrintableImage(item.processed),
+    label:
+      prints.length === 1 || !action.trigger.ui_trigger.title ? t(isStrip.value ? 'LK_PRINT_STRIPS' : 'LK_PRINT') : action.trigger.ui_trigger.title,
+    disabled:
+      ((action.handles_images_only ?? false) && !isPrintableImage(item.processed)) ||
+      (printsRemaining.value !== null && printsRemaining.value < weight.value),
   }))
 })
+
+const isStrip = useIsStrip(() => item)
+// prints this item uses in the global limit
+const weight = computed(() => (isStrip.value ? STRIP_PRINT_WEIGHT : 1))
 
 const timeoutS = computed(() => (uisettings.value.AUTOCLOSE_NEW_ITEM_ARRIVED > 0 ? uisettings.value.AUTOCLOSE_NEW_ITEM_ARRIVED : LK_RESULT_RETURN_S))
 const remaining = ref(timeoutS.value)
 const restart = () => (remaining.value = timeoutS.value)
 let timer = 0
 onMounted(() => {
+  if (!autoReturn) return
   timer = window.setInterval(() => {
     remaining.value = Math.max(0, remaining.value - 1)
     if (remaining.value === 0) {
@@ -103,53 +135,86 @@ onBeforeUnmount(() => clearInterval(timer))
   inset: 0;
   z-index: 3000;
   display: flex;
-  gap: 64px;
-  padding: 48px 64px;
+  gap: lk.fl(64px);
+  padding: lk.fl(48px) lk.fl(64px);
   background: lk.$lk-paper;
   color: lk.$lk-ink;
   font-family: lk.$lk-sans;
 }
 .lk-result__photo {
+  position: relative;
   flex: 1;
   min-width: 0;
+  min-height: 0;
   border: lk.$lk-border;
   box-shadow: lk.$lk-shadow;
   background: #e6e6e6;
 }
+.lk-result__photo--strips {
+  display: flex;
+  gap: lk.fl(24px);
+  padding: lk.fl(16px);
+
+  > * {
+    flex: 1;
+    min-width: 0;
+  }
+}
+.lk-result__strips {
+  margin: 0;
+  padding: 6px 10px;
+  background: lk.$lk-ink;
+  color: lk.$lk-paper;
+  font: 700 lk.fl(18px, 14px)/1.2 lk.$lk-mono;
+  text-align: center;
+  text-transform: uppercase;
+}
+.lk-result__remaining {
+  margin: 0;
+  font: 700 lk.fl(18px, 14px)/1.2 lk.$lk-mono;
+  text-align: center;
+}
 .lk-result__side {
-  flex: 0 0 460px;
+  min-height: 0;
+  flex: 0 0 lk.fl(460px);
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: lk.fl(32px);
 }
 .lk-result__title {
   margin: 0;
-  font: 900 80px/1 lk.$lk-serif;
+  font: 900 lk.fl(80px)/1 lk.$lk-serif;
   letter-spacing: -0.02em;
   text-transform: uppercase;
 }
 .lk-result__qr {
+  // takes the height left by the title and the buttons, the code keeps its square inside
+  flex: 1 1 0;
+  min-height: 140px;
+  display: flex;
+  flex-direction: column;
   margin: 0;
-  padding: 16px;
+  padding: lk.fl(16px);
   border: lk.$lk-border;
   box-shadow: lk.$lk-shadow;
 
   figcaption {
-    margin-top: 12px;
-    font: 700 22px/1.2 lk.$lk-sans;
+    margin-top: lk.fl(12px);
+    font: 700 lk.fl(22px)/1.2 lk.$lk-sans;
     text-align: center;
   }
 }
 .lk-result__code {
   display: block;
+  flex: 1 1 0;
+  min-height: 0;
   width: 100%;
-  height: auto;
 }
 .lk-result__actions {
   margin-top: auto;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: lk.fl(20px, 12px);
 
   .lk-btn {
     justify-content: center;
@@ -176,6 +241,39 @@ onBeforeUnmount(() => clearInterval(timer))
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
+  }
+}
+// short landscape screens: no QR caption, tighter buttons
+@media (orientation: landscape) and (max-height: 760px) {
+  .lk-result__qr {
+    min-height: 96px;
+
+    figcaption {
+      display: none;
+    }
+  }
+  .lk-result__actions .lk-btn--primary {
+    min-height: 64px;
+  }
+}
+// portrait: photo on top, title / QR / buttons underneath
+@media (orientation: portrait) {
+  .lk-result {
+    flex-direction: column;
+  }
+  .lk-result__side {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 44vh;
+  }
+  .lk-result__title {
+    grid-column: 1 / -1;
+  }
+  .lk-result__actions {
+    margin-top: 0;
+    justify-content: flex-end;
   }
 }
 </style>

@@ -148,6 +148,7 @@
     "share": {
       "service_disabled": "The shareservice is disabled! Please enable it in the admin configuration before use.",
       "quota_exceeded": "{action_name} quota exceeded ({quota} maximum).",
+      "prints_total_exceeded": "Not enough prints left: {remaining} remaining, {requested} requested.",
       "blocked_request_ignored": "No yet ready, please wait another {remaining_s}s before trying again.",
       "process_started": "{action_name} started.",
       "process_failed": "😔 Error while processing the action. Please try again.",
@@ -317,5 +318,13 @@
   "Make your choice!": "Make your choice!",
   "Please type something": "Please type something",
   "No filter available.": "No filter available.",
-  "Go Home": "Go Home"
+  "Go Home": "Go Home",
+  "LK_GALLERY_TITLE": "Album",
+  "LK_GALLERY_EMPTY": "No photos yet. Yours could be the first.",
+  "LK_GALLERY_EMPTY_CTA": "Take a photo",
+  "LK_BACK_TO_ALBUM": "Back to album",
+  "LK_STRIPS_NOTE": "1 print = 2 strips · counts as 2",
+  "LK_PRINT_STRIPS": "Print ×2 strips",
+  "LK_PRINTS_REMAINING": "No prints left | 1 print left | {n} prints left",
+  "LK_STRIP_USES_2": "this strip uses 2"
 }

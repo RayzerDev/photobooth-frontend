@@ -6,7 +6,10 @@
       <!-- in main layout (main app) always show the back button-->
       <!-- the LK result screen has its own way home -->
       <ReturnButton
-        v-if="isSubPage && !(configurationStore.configuration.uisettings.lkbooth_guest_ui && route.name === 'itempresenter')"
+        v-if="
+          isSubPage &&
+          !(configurationStore.configuration.uisettings.lkbooth_guest_ui && ['itempresenter', 'mediaviewer'].includes(String(route.name)))
+        "
         @trigger-return="$router.back()"
       ></ReturnButton>
 
@@ -43,6 +46,7 @@ import { useConfigurationStore } from '@/stores/configuration-store'
 import { remoteProcedureCall } from '@/util/fetch_api.js'
 import ReturnButton from '@/components/ReturnButton.vue'
 import RouteAfterTimeout from '@/components/RouteAfterTimeout.vue'
+import { useLkUiBodyClass } from '@/components/lkbooth/useLkUiBodyClass'
 
 const stateStore = useStateStore()
 const router = useRouter()
@@ -116,6 +120,9 @@ const keyUpHandler = (e: KeyboardEvent) => {
     }
   })
 }
+
+// LK guest UI look for the guest pages and their dialogs (flag off: nothing changes)
+useLkUiBodyClass()
 
 // keyboard handler on main layout (so not on standalone (but random slideshow) and admin layout)
 onMounted(() => {

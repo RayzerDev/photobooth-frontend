@@ -1,7 +1,11 @@
 <template>
   <section class="lk-step" @pointerdown="emit('interaction')">
     <h1 class="lk-step__title">{{ $t('LK_CHOOSE_FRAME') }}</h1>
-    <p class="lk-carousel__group">{{ groupLabel(group.shape) }}</p>
+    <p class="lk-carousel__group">
+      {{ groupLabel(group.shape) }}
+      <!-- one print = a sheet cut into 2 identical strips, shown as two strips side by side -->
+      <span v-if="isStrip" class="lk-carousel__strips">{{ $t('LK_STRIPS_NOTE') }}</span>
+    </p>
 
     <div class="lk-carousel">
       <button type="button" class="lk-arrow" :disabled="index === 0" :aria-label="$t('LK_PREVIOUS_FRAME')" @click="go(index - 1)">
@@ -16,10 +20,12 @@
         >
           <div v-for="(choice, i) in group.choices" :key="`${choice.trigger.action}-${choice.trigger.config_index}`" class="lk-carousel__slide">
             <!-- only the current slide and its neighbours are rendered -->
-            <div v-if="Math.abs(i - index) <= 1" class="lk-carousel__frame" :style="frameSize(choice.aspect)">
+            <template v-if="Math.abs(i - index) <= 1">
               <!-- the live camera only in the current slide, neighbours keep their numbered empty slots -->
-              <LkFramePreview :choice="choice" :live="i === index ? 'all' : null" />
-            </div>
+              <div v-for="copy in isStrip ? 2 : 1" :key="copy" class="lk-carousel__frame" :style="frameSize(choice.aspect)">
+                <LkFramePreview :choice="choice" :live="i === index ? 'all' : null" />
+              </div>
+            </template>
           </div>
         </div>
       </div>
@@ -54,6 +60,8 @@ import { useGroupLabel } from './useGroupLabel'
 const { group } = defineProps<{ group: LkGroup }>()
 const emit = defineEmits<{ choose: [choice: LkChoice]; back: []; interaction: [] }>()
 const groupLabel = useGroupLabel()
+/** px between the two strips of a sheet */
+const STRIP_GAP = 24
 
 /** horizontal drag distance in px that changes the slide */
 const SWIPE_PX = 80
@@ -65,8 +73,11 @@ const go = (i: number) => (index.value = Math.min(group.choices.length - 1, Math
 // largest box of the frame's ratio fitting in the viewport, with room for the 2px border and 3px shadow
 const viewport = ref<HTMLElement | null>(null)
 const { width, height } = useElementSize(viewport)
+// strips: two copies side by side, as printed
+const isStrip = computed(() => group.shape.kind === 'strip')
 const frameSize = (aspect: number) => {
-  const h = Math.max(0, Math.min(height.value - 8, (width.value - 8) / aspect))
+  const copies = isStrip.value ? 2 : 1
+  const h = Math.max(0, Math.min(height.value - 8, (width.value / copies - 8 - STRIP_GAP) / aspect))
   return { width: `${h * aspect}px`, height: `${h}px` }
 }
 
@@ -95,9 +106,11 @@ const onUp = () => {
 @use '@/css/lkbooth.scss' as lk;
 @use './lk-step.scss';
 
+$strip-gap: 24; // STRIP_GAP
+
 .lk-carousel__group {
-  margin: 12px 0 0;
-  font: 700 22px/1 lk.$lk-mono;
+  margin: lk.fl(12px) 0 0;
+  font: 700 lk.fl(22px)/1 lk.$lk-mono;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -105,10 +118,10 @@ const onUp = () => {
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: lk.fl(32px);
   width: 100%;
   min-height: 0;
-  padding: 24px 0;
+  padding: lk.fl(24px) 0;
 }
 .lk-carousel__viewport {
   flex: 1;
@@ -134,6 +147,13 @@ const onUp = () => {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: #{$strip-gap}px;
+}
+.lk-carousel__strips {
+  margin-left: 12px;
+  padding: 4px 10px;
+  background: lk.$lk-ink;
+  color: lk.$lk-paper;
 }
 .lk-carousel__frame {
   border: lk.$lk-border;
@@ -145,8 +165,8 @@ const onUp = () => {
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 88px;
-  height: 88px;
+  width: lk.fl(88px, 64px);
+  height: lk.fl(88px, 64px);
   padding: 0;
 
   &:disabled {
@@ -157,10 +177,10 @@ const onUp = () => {
   }
 }
 .lk-carousel__name {
-  margin: 0 0 24px;
+  margin: 0 0 lk.fl(24px);
   max-width: 100%;
   overflow: hidden;
-  font: 900 40px/1.1 lk.$lk-serif;
+  font: 900 lk.fl(40px)/1.1 lk.$lk-serif;
   text-align: center;
   text-overflow: ellipsis;
   text-transform: uppercase;
@@ -170,7 +190,7 @@ const onUp = () => {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 12px;
+  gap: lk.fl(12px);
 }
 .lk-dot {
   width: 16px;

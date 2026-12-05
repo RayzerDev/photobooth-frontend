@@ -148,6 +148,7 @@
     "share": {
       "service_disabled": "Le shareservice est désactivée ! Veuillez l'activer dans la configuration d'administration avant de l'utiliser.",
       "quota_exceeded": "Quota {action_name} dépassé ({quota} maximum).",
+      "prints_total_exceeded": "Plus assez d'impressions : il en reste {remaining}, {requested} demandée(s).",
       "blocked_request_ignored": "Pas encore prêt, veuillez attendre {remaining_s}s avant de réessayer.",
       "process_started": "{action_name} à commencé.",
       "process_failed": "😔 Erreur lors du traitement de l'action. Veuillez réessayer.",
@@ -316,5 +317,13 @@
   "Make your choice!": "Faites votre choix !",
   "Please type something": "Veuillez saisir une valeur",
   "No filter available.": "Aucun filtre disponible.",
-  "Go Home": "Retour à l'accueil"
+  "Go Home": "Retour à l'accueil",
+  "LK_GALLERY_TITLE": "Album",
+  "LK_GALLERY_EMPTY": "Pas encore de photo. La vôtre peut être la première.",
+  "LK_GALLERY_EMPTY_CTA": "Prendre une photo",
+  "LK_BACK_TO_ALBUM": "Retour à l'album",
+  "LK_STRIPS_NOTE": "1 impression = 2 bandelettes · compte pour 2",
+  "LK_PRINT_STRIPS": "Imprimer ×2 bandelettes",
+  "LK_PRINTS_REMAINING": "Plus d'impression disponible | Il reste 1 impression | Il reste {n} impressions",
+  "LK_STRIP_USES_2": "cette bandelette en utilise 2"
 }

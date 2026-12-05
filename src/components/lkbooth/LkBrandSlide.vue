@@ -30,43 +30,43 @@ import { LK_SITE_QR_URL } from './lkAds'
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 96px;
-  padding: 80px 120px 260px;
+  gap: lk.fl(96px);
+  padding: lk.fl(80px) lk.fl(120px) lk.fl(260px);
   background: lk.$lk-paper;
   color: lk.$lk-ink;
   text-align: left;
 }
 .lk-brand__logo {
-  font-size: 40px;
+  font-size: lk.fl(40px);
 }
 .lk-brand__title {
-  margin: 56px 0 0;
-  font: 900 136px/0.95 lk.$lk-serif;
+  margin: lk.fl(56px) 0 0;
+  font: 900 lk.fl(136px)/0.95 lk.$lk-serif;
   letter-spacing: -0.03em;
   text-transform: uppercase;
 }
 .lk-brand__subtitle {
-  margin: 32px 0 0;
-  font: 700 44px/1.15 lk.$lk-sans;
+  margin: lk.fl(32px) 0 0;
+  font: 700 lk.fl(44px)/1.15 lk.$lk-sans;
 }
 .lk-brand__site {
   display: inline-block;
-  margin: 40px 0 0;
-  padding: 10px 18px 8px;
+  margin: lk.fl(40px) 0 0;
+  padding: lk.fl(10px) lk.fl(18px) 8px;
   border: lk.$lk-border;
   background: #fcd34d;
-  font: 700 40px/1 lk.$lk-mono;
+  font: 700 lk.fl(40px)/1 lk.$lk-mono;
 }
 .lk-brand__qr {
   margin: 0;
-  padding: 28px 28px 20px;
+  padding: lk.fl(28px) lk.fl(28px) lk.fl(20px);
   border: 3px solid lk.$lk-ink;
   background: lk.$lk-paper;
   box-shadow: 12px 12px 0 lk.$lk-ink;
 
   figcaption {
-    margin-top: 18px;
-    font: 700 26px/1 lk.$lk-mono;
+    margin-top: lk.fl(18px);
+    font: 700 lk.fl(26px)/1 lk.$lk-mono;
     letter-spacing: 0.04em;
     text-align: center;
     text-transform: uppercase;
@@ -74,7 +74,7 @@ import { LK_SITE_QR_URL } from './lkAds'
 }
 .lk-brand__code {
   display: block;
-  width: 420px;
-  height: 420px;
+  width: lk.fl(420px);
+  height: lk.fl(420px);
 }
 </style>

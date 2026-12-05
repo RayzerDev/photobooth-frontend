@@ -1,0 +1,240 @@
+// LK Booth guest UI restyle of the upstream guest pages (gallery, media viewer, dialogs, notifications, error pages).
+// Everything is under body.lk-ui, a class MainLayout sets only while uisettings.lkbooth_guest_ui is on: admin pages
+// (AdminLayout) and the flag off keep the upstream look. Dialogs and notifications are teleported to <body>, so the
+// body class reaches them too.
+@use 'lkbooth' as lk;
+
+$lk-touch: 64px;
+
+@mixin lk-btn {
+  @include lk.lk-pressable;
+  min-height: $lk-touch;
+  padding: 0 lk.fl(24px);
+  border-width: 3px;
+  backdrop-filter: none;
+  font: 700 lk.fl(20px)/1 lk.$lk-mono;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+
+  &::before {
+    box-shadow: none;
+  }
+  .q-focus-helper {
+    border-radius: 0;
+  }
+  .q-icon {
+    font-size: lk.fl(32px);
+  }
+}
+@mixin lk-btn-accent {
+  background: lk.$lk-accent !important;
+  color: lk.$lk-on-accent !important;
+}
+
+body.lk-ui {
+  background: lk.$lk-paper;
+  color: lk.$lk-ink;
+  font-family: lk.$lk-sans;
+
+  // buttons of the upstream guest pages: back, gallery toolbar, share / print, "one more"
+  .q-btn.action-button,
+  #layout-button-back {
+    @include lk-btn;
+    background: lk.$lk-paper !important;
+    color: lk.$lk-ink !important;
+
+    &.disabled {
+      opacity: 0.35 !important;
+    }
+    .q-btn__content > div {
+      margin-top: 4px;
+    }
+  }
+  // print / share is the main action of the media viewer
+  .q-btn.action-button-share {
+    @include lk-btn-accent;
+  }
+  #gallery-toolbar .q-badge {
+    padding: 6px lk.fl(10px);
+    border-radius: 0;
+    background: lk.$lk-ink !important;
+    color: lk.$lk-paper;
+    font: 700 lk.fl(16px)/1 lk.$lk-mono;
+    letter-spacing: 0.04em;
+  }
+
+  // media viewer: swipe arrows, framed media, QR card, auto close bar
+  .q-carousel {
+    background: transparent;
+  }
+  .q-carousel__arrow .q-btn {
+    @include lk-btn;
+    width: $lk-touch;
+    padding: 0;
+  }
+  .galleryimagedetail .preview-image,
+  .galleryimagedetail video {
+    border: lk.$lk-border;
+    border-radius: 0 !important;
+    box-shadow: lk.$lk-shadow;
+  }
+  .pb-card-qrcode {
+    border: 3px solid lk.$lk-ink;
+    border-radius: 0;
+    box-shadow: 8px 8px 0 lk.$lk-ink !important;
+
+    .pb-qrcode-text-above,
+    .pb-qrcode-text-below {
+      font: 700 lk.fl(15px)/1.2 lk.$lk-mono;
+      text-transform: uppercase;
+    }
+  }
+  #gallery-linear-progress-bar {
+    height: 8px;
+    color: lk.$lk-ink !important;
+  }
+  .q-header {
+    background: transparent !important;
+  }
+
+  // processing: black spinner and a mono label instead of the grey chip
+  .q-spinner,
+  .processing-spinner {
+    color: lk.$lk-ink !important;
+  }
+  .processing-message {
+    min-height: 48px;
+    padding: lk.fl(10px) lk.fl(18px);
+    border: lk.$lk-border;
+    border-radius: 0;
+    background: lk.$lk-paper;
+    box-shadow: lk.$lk-shadow;
+    font: 700 lk.fl(20px)/1 lk.$lk-mono;
+    text-transform: uppercase;
+  }
+
+  // dialogs: confirm delete, share parameters (e-mail, copies), filters
+  .q-dialog__backdrop {
+    background: rgba(0, 0, 0, 0.6);
+  }
+  .q-dialog .q-card {
+    min-width: 560px;
+    max-width: 90vw;
+    border: 3px solid lk.$lk-ink;
+    border-radius: 0;
+    box-shadow: 12px 12px 0 lk.$lk-ink;
+    font-size: lk.fl(22px);
+
+    .text-h6 {
+      font: 900 lk.fl(40px)/1 lk.$lk-serif;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+    .q-avatar {
+      display: none;
+    }
+    .q-btn {
+      @include lk-btn;
+      min-width: $lk-touch;
+
+      .q-btn__content {
+        font-size: lk.fl(20px);
+      }
+
+      &.bg-primary {
+        @include lk-btn-accent;
+      }
+    }
+    .q-field__control {
+      min-height: $lk-touch;
+      border: 3px solid lk.$lk-ink;
+      border-radius: 0;
+      background: lk.$lk-paper;
+      font-size: lk.fl(24px);
+
+      &::before,
+      &::after {
+        display: none;
+      }
+    }
+    .q-field__label {
+      font: 700 lk.fl(16px)/1 lk.$lk-mono;
+      text-transform: uppercase;
+    }
+    .q-field__messages {
+      font: 700 lk.fl(16px)/1.2 lk.$lk-mono;
+    }
+  }
+
+  // copies dialog of a strip sheet: one print = 2 strips, counted twice in the print limit
+  .lk-strip-dialog::before {
+    content: var(--lk-strip-note);
+    display: block;
+    padding: 8px 12px;
+    background: lk.$lk-ink;
+    color: lk.$lk-paper;
+    font: 700 lk.fl(18px, 14px)/1.2 lk.$lk-mono;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  // notifications (errors, idle warning)
+  .q-notification {
+    min-height: $lk-touch;
+    padding: lk.fl(12px) lk.fl(20px);
+    border: 3px solid lk.$lk-ink;
+    border-left-width: 16px;
+    border-radius: 0;
+    background: lk.$lk-paper !important;
+    color: lk.$lk-ink !important;
+    box-shadow: 8px 8px 0 lk.$lk-ink;
+    font: 700 lk.fl(20px)/1.25 lk.$lk-sans;
+
+    &.bg-negative {
+      border-left-color: lk.$lk-accent;
+    }
+    .q-notification__caption {
+      font: 700 lk.fl(15px)/1 lk.$lk-mono;
+      text-transform: uppercase;
+      opacity: 1;
+    }
+    .q-notification__progress {
+      height: 4px;
+      background: lk.$lk-ink;
+      opacity: 1;
+    }
+  }
+
+  // item not found and 404
+  .item-not-available .q-card,
+  .error-not-found {
+    border: 3px solid lk.$lk-ink;
+    border-radius: 0;
+    background: lk.$lk-paper !important;
+    color: lk.$lk-ink !important;
+    box-shadow: 12px 12px 0 lk.$lk-ink;
+
+    .text-h5,
+    .text-h2 {
+      font: 900 lk.fl(56px)/1 lk.$lk-serif !important;
+      opacity: 1 !important;
+      text-transform: uppercase;
+    }
+    p {
+      font-size: lk.fl(22px);
+    }
+    .q-btn {
+      @include lk-btn;
+      @include lk-btn-accent;
+    }
+  }
+  .error-not-found {
+    inset: 48px;
+    width: auto;
+    height: auto;
+
+    .error-not-found__code {
+      font: 900 30vh/1 lk.$lk-serif;
+    }
+  }
+}

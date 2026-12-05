@@ -7,7 +7,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 40px 64px 32px;
+  padding: lk.fl(40px) lk.fl(64px) lk.fl(32px);
   background: lk.$lk-paper;
   color: lk.$lk-ink;
   font-family: lk.$lk-sans;
@@ -15,8 +15,8 @@
 .lk-step__title {
   margin: 0;
   // keep clear of the gallery / admin buttons in the top corners
-  padding: 0 240px;
-  font: 900 72px/1 lk.$lk-serif;
+  padding: 0 lk.fl(240px);
+  font: 900 lk.fl(72px)/1 lk.$lk-serif;
   letter-spacing: -0.02em;
   text-transform: uppercase;
   text-align: center;
@@ -25,7 +25,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 32px;
+  gap: lk.fl(32px);
   width: 100%;
   min-height: 72px;
 }
@@ -33,17 +33,17 @@
   @include lk.lk-pressable;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: lk.fl(12px);
   min-height: 64px;
-  padding: 0 28px;
-  font: 700 22px/1 lk.$lk-mono;
+  padding: 0 lk.fl(28px);
+  font: 700 lk.fl(22px)/1 lk.$lk-mono;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 .lk-btn--primary {
   min-height: 72px;
-  padding: 0 40px;
+  padding: 0 lk.fl(40px);
   background: lk.$lk-accent;
   color: lk.$lk-on-accent;
-  font-size: 26px;
+  font-size: lk.fl(26px);
 }

@@ -55,6 +55,9 @@ const LANDSCAPE = 3 / 2
 /** a collage this much taller than wide (or wider than tall) is a strip */
 const STRIP_RATIO = 2
 
+/** an aspect ratio (width / height) this narrow or wide is a strip: one DNP print is a sheet cut into 2 identical strips */
+export const isStripAspect = (aspect: number) => Math.max(aspect, 1 / aspect) >= STRIP_RATIO
+
 /** natural size of frame images, loaded at runtime because the config only holds the file path */
 export type ImageSizes = Record<string, { width: number; height: number }>
 
@@ -111,8 +114,7 @@ export const capturesOf = (collage: CollageProcessing) => collage.merge_definiti
 const shapeOf = (choice: LkChoice, frameSizes: ImageSizes): LkGroupShape => {
   if (choice.kind === 'collage') {
     const poses = capturesOf(choice.collage)
-    const ratio = Math.max(choice.aspect, 1 / choice.aspect)
-    return ratio >= STRIP_RATIO ? { kind: 'strip', poses } : { kind: 'poses', poses }
+    return isStripAspect(choice.aspect) ? { kind: 'strip', poses } : { kind: 'poses', poses }
   }
   if (choice.kind === 'image') {
     // orientation only when the frame's size is known, never guessed

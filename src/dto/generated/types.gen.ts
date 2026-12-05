@@ -1913,6 +1913,10 @@ export type SseEventIntervalInformationRecord = {
      */
     limits_counter: Array<ShareLimitsPublic>;
     /**
+     * Lkbooth Prints Remaining (LK fork: prints left under the global print limit, null when there is no limit)
+     */
+    lkbooth_prints_remaining?: number | null;
+    /**
      * Battery Percent
      */
     battery_percent: number | null;

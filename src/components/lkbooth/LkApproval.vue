@@ -47,8 +47,8 @@ const call = (what: 'confirm' | 'reject' | 'abort') => remoteProcedureCall(`/api
   position: fixed;
   inset: 0;
   display: flex;
-  gap: 64px;
-  padding: 48px 64px;
+  gap: lk.fl(64px);
+  padding: lk.fl(48px) lk.fl(64px);
   background: lk.$lk-paper;
   color: lk.$lk-ink;
   font-family: lk.$lk-sans;
@@ -68,11 +68,11 @@ const call = (what: 'confirm' | 'reject' | 'abort') => remoteProcedureCall(`/api
   }
 }
 .lk-approval__side {
-  flex: 0 0 420px;
+  flex: 0 0 lk.fl(420px);
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 24px;
+  gap: lk.fl(24px);
 
   .lk-btn {
     justify-content: center;
@@ -80,20 +80,32 @@ const call = (what: 'confirm' | 'reject' | 'abort') => remoteProcedureCall(`/api
 }
 .lk-approval__pose {
   margin: 0;
-  font: 700 24px/1 lk.$lk-mono;
+  font: 700 lk.fl(24px)/1 lk.$lk-mono;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 .lk-approval__title {
-  margin: 0 0 24px;
-  font: 900 80px/1 lk.$lk-serif;
+  margin: 0 0 lk.fl(24px);
+  font: 900 lk.fl(80px)/1 lk.$lk-serif;
   letter-spacing: -0.02em;
   text-transform: uppercase;
 }
 .lk-approval__abort {
-  margin-top: 24px;
+  margin-top: lk.fl(24px);
   box-shadow: none;
   border-color: transparent;
   text-decoration: underline;
+}
+// portrait: photo on top, choices underneath
+@media (orientation: portrait) {
+  .lk-approval {
+    flex-direction: column;
+  }
+  .lk-approval__photo {
+    min-height: 0;
+  }
+  .lk-approval__side {
+    flex: 0 0 auto;
+  }
 }
 </style>

@@ -36,8 +36,8 @@ onBeforeUnmount(() => clearInterval(timer))
 .lk-countdown {
   display: grid;
   place-items: center;
-  width: 360px;
-  height: 360px;
+  width: lk.fl(360px);
+  height: lk.fl(360px);
   border: 4px solid lk.$lk-ink;
   background: lk.$lk-paper;
   box-shadow: lk.$lk-shadow-lg;
@@ -45,16 +45,16 @@ onBeforeUnmount(() => clearInterval(timer))
   overflow: hidden;
 }
 .lk-countdown__number {
-  font: 900 300px/1 lk.$lk-serif;
+  font: 900 lk.fl(300px)/1 lk.$lk-serif;
   // keeps light accents readable on white
   -webkit-text-stroke: 3px lk.$lk-ink;
   paint-order: stroke fill;
   animation: lk-tick 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .lk-countdown__message {
-  padding: 16px;
+  padding: lk.fl(16px);
   color: lk.$lk-ink;
-  font: 900 64px/1.05 lk.$lk-serif;
+  font: 900 lk.fl(64px)/1.05 lk.$lk-serif;
   text-align: center;
   text-transform: uppercase;
   overflow-wrap: anywhere;

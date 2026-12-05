@@ -26,6 +26,7 @@ function defaultIntervalInformation(): SseEventIntervalInformationRecord {
     backends: {},
     stats_counter: [],
     limits_counter: [],
+    lkbooth_prints_remaining: null,
     battery_percent: null,
     temperatures: {},
     mediacollection: {},

@@ -80,7 +80,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 @use '@/css/lkbooth.scss' as lk;
 
 // room kept at the bottom for the "touch to start" band
-$band-room: 220px;
+$band-room: lk.fl(220px);
 
 .lk-idle {
   position: fixed;
@@ -108,26 +108,26 @@ $band-room: 220px;
 .lk-idle__event {
   align-items: center;
   justify-content: center;
-  padding: 80px 120px $band-room;
+  padding: lk.fl(80px) lk.fl(120px) $band-room;
 }
 .lk-idle__card {
   position: relative;
   display: flex;
-  max-width: 1500px;
+  max-width: lk.fl(1500px);
   border: 3px solid lk.$lk-ink;
   background: lk.$lk-paper;
   color: lk.$lk-ink;
   box-shadow: 14px 14px 0 lk.$lk-ink;
 }
 .lk-idle__stripe {
-  flex: 0 0 40px;
+  flex: 0 0 lk.fl(40px);
   border-right: 3px solid lk.$lk-ink;
   background: lk.$lk-accent;
 }
 .lk-idle__welcome {
-  padding: 64px 80px 56px;
+  padding: lk.fl(64px) lk.fl(80px) lk.fl(56px);
   text-align: left;
-  font: 900 104px/1 lk.$lk-serif;
+  font: 900 lk.fl(104px)/1 lk.$lk-serif;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 
@@ -147,7 +147,7 @@ $band-room: 220px;
 .lk-idle__ad {
   align-items: center;
   justify-content: center;
-  padding: 64px 96px $band-room;
+  padding: lk.fl(64px) lk.fl(96px) $band-room;
   background-color: #f2f2f2;
   background-image: radial-gradient(rgba(0, 0, 0, 0.12) 2px, transparent 2.5px);
   background-size: 28px 28px;
@@ -161,7 +161,7 @@ $band-room: 220px;
 
   img {
     display: block;
-    max-width: calc(100vw - 192px - 6px);
+    max-width: calc(100vw - lk.fl(192px) - 6px);
     max-height: calc(100vh - 64px - #{$band-room} - 6px);
   }
 }
@@ -169,10 +169,10 @@ $band-room: 220px;
   position: absolute;
   top: -3px;
   left: -3px;
-  padding: 8px 12px 6px;
+  padding: 8px lk.fl(12px) 6px;
   background: lk.$lk-ink;
   color: lk.$lk-paper;
-  font: 700 18px/1 lk.$lk-mono;
+  font: 700 lk.fl(18px)/1 lk.$lk-mono;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -180,7 +180,7 @@ $band-room: 220px;
 .lk-idle__band {
   position: absolute;
   left: 50%;
-  bottom: 64px;
+  bottom: lk.fl(64px);
   z-index: 1;
   display: flex;
   align-items: stretch;
@@ -196,8 +196,8 @@ $band-room: 220px;
   background: lk.$lk-accent;
 }
 .lk-idle__text {
-  padding: 24px 40px 20px;
-  font: 900 64px/1 lk.$lk-serif;
+  padding: lk.fl(24px) lk.fl(40px) lk.fl(20px);
+  font: 900 lk.fl(64px)/1 lk.$lk-serif;
   letter-spacing: -0.02em;
   text-transform: uppercase;
   white-space: nowrap;

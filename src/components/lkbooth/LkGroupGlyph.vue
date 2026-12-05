@@ -60,10 +60,12 @@ const icon = computed(() => (shape.kind === 'other' ? (ICONS[shape.type] ?? 'sym
 </script>
 
 <style scoped lang="scss">
+@use '@/css/lkbooth.scss' as lk;
+
 .lk-glyph {
   display: block;
-  width: 120px;
-  height: 120px;
+  width: lk.fl(120px);
+  height: lk.fl(120px);
   color: #000;
 }
 </style>

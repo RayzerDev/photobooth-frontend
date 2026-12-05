@@ -68,11 +68,11 @@ const slotImages = computed(() => {
 .lk-preview__tag {
   position: absolute;
   left: 16px;
-  top: 16px;
-  padding: 6px 10px;
+  top: lk.fl(16px);
+  padding: 6px lk.fl(10px);
   border: lk.$lk-border;
   background: lk.$lk-paper;
-  font: 700 18px/1 lk.$lk-mono;
+  font: 700 lk.fl(18px)/1 lk.$lk-mono;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }

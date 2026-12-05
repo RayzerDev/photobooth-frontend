@@ -47,6 +47,58 @@
             @share="doShareAction"
             @done="$router.push({ path: '/' })"
           />
+          <!-- LK guest UI gallery detail: the result screen layout with the swipeable album and the album actions -->
+          <LkResult
+            v-else-if="lkGuestUi"
+            :item="currentMediaitem"
+            :is-processing="processingItemIds.includes(currentMediaitem.id)"
+            :qr-urls="qrShareUrls"
+            :show-share="
+              configurationStore.configuration.uisettings.gallery_show_shareprint && configurationStore.configuration.share.sharing_enabled
+            "
+            :title="$t('LK_GALLERY_TITLE')"
+            :done-label="$t('LK_BACK_TO_ALBUM')"
+            :auto-return="false"
+            @share="doShareAction"
+            @done="$router.push({ path: '/gallery' })"
+          >
+            <template #photo>
+              <PageCarouselView
+                :mediaitem-id="currentMediaitem.id"
+                :sliced-images="mediacollectionStore.collection"
+                :processing-item-ids="processingItemIds"
+                @trigger-changed-item="onCarouselTransition"
+              />
+              <span class="lk-detail__count">{{
+                $t('LABEL_ELEMENT_X_OF_Y', { no: currentMediaitemNumber, total: mediacollectionStore.collection_number_of_items })
+              }}</span>
+            </template>
+            <template #secondary>
+              <div class="lk-detail__row">
+                <button
+                  v-if="configurationStore.configuration.uisettings.gallery_show_delete"
+                  type="button"
+                  class="lk-btn"
+                  :aria-label="$t('BTN_LABEL_GALLERY_DELETE')"
+                  @click="lkConfirmDelete = true"
+                >
+                  <q-icon name="sym_o_delete" /><span class="lk-detail__label">{{ $t('BTN_LABEL_GALLERY_DELETE') }}</span>
+                </button>
+                <button v-if="showFilter" type="button" class="lk-btn" :aria-label="$t('BTN_LABEL_GALLERY_FILTER')" @click="openFilterDialog = true">
+                  <q-icon name="sym_o_filter" /><span class="lk-detail__label">{{ $t('BTN_LABEL_GALLERY_FILTER') }}</span>
+                </button>
+                <button
+                  v-if="configurationStore.configuration.uisettings.gallery_show_download"
+                  type="button"
+                  class="lk-btn"
+                  :aria-label="$t('BTN_LABEL_GALLERY_DOWNLOAD')"
+                  @click="openURL(`/sharepage/#?url=${encodeURIComponent(`/media/full/${currentMediaitem.id}?rev=${currentMediaitem.revision}`)}`)"
+                >
+                  <q-icon name="sym_o_download" /><span class="lk-detail__label">{{ $t('BTN_LABEL_GALLERY_DOWNLOAD') }}</span>
+                </button>
+              </div>
+            </template>
+          </LkResult>
           <template v-else-if="itemPresenterMode">
             <MediaItemPreviewViewer
               :item="currentMediaitem"
@@ -63,7 +115,17 @@
             />
           </template>
 
-          <q-page-sticky position="top-right" class="q-ma-lg" v-if="configurationStore.configuration.uisettings.gallery_show_qrcode">
+          <q-dialog v-if="lkGuestUi" v-model="lkConfirmDelete">
+            <q-card>
+              <q-card-section class="text-h6">{{ $t('MSG_CONFIRM_DELETE_IMAGE') }}</q-card-section>
+              <q-card-actions align="right">
+                <q-btn v-close-popup flat :label="$t('BTN_LABEL_CANCEL')" />
+                <q-btn v-close-popup color="primary" :label="$t('BTN_LABEL_DELETE_IMAGE')" @click="doDeleteItem(currentMediaitem.id)" />
+              </q-card-actions>
+            </q-card>
+          </q-dialog>
+
+          <q-page-sticky position="top-right" class="q-ma-lg" v-if="configurationStore.configuration.uisettings.gallery_show_qrcode && !lkGuestUi">
             <PageQrCode
               :urls="qrShareUrls"
               :text-above="configurationStore.configuration.uisettings.qrcode_text_above"
@@ -73,6 +135,7 @@
           </q-page-sticky>
 
           <PageToolbar
+            v-if="!lkGuestUi"
             :item="currentMediaitem"
             :show-filter="configurationStore.configuration.uisettings.gallery_show_filter"
             :enable-filter="filterEnabled(currentMediaitem.media_type)"
@@ -97,6 +160,8 @@
 
           <q-dialog v-model="showDialogShareActionWithParameters">
             <PageShareParameters
+              :class="{ 'lk-strip-dialog': lkGuestUi && isStrip }"
+              :style="lkGuestUi && isStrip ? { '--lk-strip-note': JSON.stringify(t('LK_STRIPS_NOTE')) } : undefined"
               :parameters="configurationStore.configuration.share.actions[shareActionWithParametersConfigIndex].processing.parameters ?? []"
               :parameters_dialog_caption="
                 configurationStore.configuration.share.actions[shareActionWithParametersConfigIndex].processing.parameters_dialog_caption ??
@@ -142,12 +207,13 @@ import { default as PageQrCode } from '@/components/mediaviewer/PageQrCode.vue'
 import { default as PageCarouselView } from '@/components/mediaviewer/PageCarouselView.vue'
 import ItemNotAvailableError from '@/components/ItemNotAvailableError.vue'
 import { useRouter, useRoute } from 'vue-router'
-import { useQuasar } from 'quasar'
+import { useQuasar, openURL } from 'quasar'
 import { type ShareSchema } from '@/components/ShareTriggerButtons.vue'
 import { remoteProcedureCall, _fetch } from '@/util/fetch_api.js'
 import { watchDebounced } from '@vueuse/core'
 import { default as MediaItemPreviewViewer } from '@/components/MediaItemPreviewViewer.vue'
 import LkResult from '@/components/lkbooth/LkResult.vue'
+import { useIsStrip } from '@/components/lkbooth/useIsStrip'
 
 const { t } = useI18n()
 const $q = useQuasar()
@@ -187,8 +253,12 @@ onBeforeUnmount(() => {
 const onCarouselTransition = (newMediaitemId: string | number) => {
   selectedMediaitemId.value = newMediaitemId as string
 }
+const lkGuestUi = computed(() => configurationStore.configuration.uisettings.lkbooth_guest_ui === true)
+const lkConfirmDelete = ref(false)
 const lkResult = computed(() => props.itemPresenterMode && configurationStore.configuration.uisettings.lkbooth_guest_ui === true)
 const currentMediaitem = computed(() => (selectedMediaitemId.value ? getMediaitemById(selectedMediaitemId.value) : null))
+// strip sheet: the copies dialog says one print = 2 strips and counts for 2
+const isStrip = useIsStrip(() => currentMediaitem.value)
 
 const lastActionTriggerButton = computed<TriggerSchema | null>(() => {
   return mainStore.lastAction
@@ -339,3 +409,50 @@ const invokeAction = (trigger: TriggerSchema) => {
   remoteProcedureCall(`/api/${trigger.action}/${trigger.config_index}`)
 }
 </script>
+
+<style scoped lang="scss">
+@use '@/css/lkbooth.scss' as lk;
+@use '@/components/lkbooth/lk-step.scss';
+
+// LK gallery detail: position counter on the photo, album actions as one row of secondary buttons
+.lk-detail__count {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 1;
+  padding: 6px 10px;
+  background: lk.$lk-ink;
+  color: lk.$lk-paper;
+  font: 700 lk.fl(18px, 14px)/1 lk.$lk-mono;
+}
+.lk-detail__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: lk.fl(16px, 10px);
+
+  .lk-btn {
+    flex: 1 1 0;
+    justify-content: center;
+    padding: 0 12px;
+    font-size: lk.fl(18px, 15px);
+    white-space: nowrap;
+
+    .q-icon {
+      font-size: 28px;
+    }
+  }
+}
+// short landscape screens (1024x600...): the album actions shrink to icons on one row
+@media (orientation: landscape) and (max-height: 760px) {
+  .lk-detail__row {
+    flex-wrap: nowrap;
+
+    .lk-btn {
+      padding: 0;
+    }
+  }
+  .lk-detail__label {
+    display: none;
+  }
+}
+</style>

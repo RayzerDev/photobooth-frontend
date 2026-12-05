@@ -21,7 +21,7 @@ const emit = defineEmits<{ start: [] }>()
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding: 0 0 96px;
+  padding: 0 0 lk.fl(96px);
   border: 0;
   background: transparent;
   cursor: pointer;
@@ -53,8 +53,8 @@ const emit = defineEmits<{ start: [] }>()
   background: lk.$lk-accent;
 }
 .lk-attract__text {
-  padding: 28px 48px 24px;
-  font: 900 88px/1 lk.$lk-serif;
+  padding: lk.fl(28px) lk.fl(48px) lk.fl(24px);
+  font: 900 lk.fl(88px)/1 lk.$lk-serif;
   letter-spacing: -0.02em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -79,7 +79,7 @@ const emit = defineEmits<{ start: [] }>()
 }
 @media (max-width: 1100px) {
   .lk-attract__text {
-    font-size: 48px;
+    font-size: lk.fl(48px);
     white-space: normal;
   }
 }
