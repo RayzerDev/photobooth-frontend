@@ -7,8 +7,7 @@
           <span class="lk-idle__stripe" aria-hidden="true" />
           <!-- admin-written welcome text (same uisettings text as the upstream frontpage) -->
           <!-- eslint-disable-next-line vue/no-v-html -->
-          <span v-if="welcome" class="lk-idle__welcome" v-html="welcome" />
-          <span v-else class="lk-idle__welcome">{{ $t('LK_TOUCH_TO_START') }}</span>
+          <span class="lk-idle__welcome" v-html="welcome" />
         </span>
       </span>
       <LkBrandSlide v-else-if="slide.kind === 'brand'" key="brand" class="lk-idle__slide" />
@@ -42,16 +41,27 @@ import { type LkAd, type LkAds, LK_IDLE_SLIDE_S, fetchAds } from './lkAds'
 const emit = defineEmits<{ wake: [] }>()
 const configurationStore = useConfigurationStore()
 const welcome = computed(() => configurationStore.configuration.uisettings.FRONTPAGE_TEXT?.trim() ?? '')
+// visible text left once tags, spaces and emoji are removed: without it (no event assigned) there is no event slide
+const hasWelcomeText = computed(() => {
+  const text = new DOMParser().parseFromString(welcome.value, 'text/html').body.textContent ?? ''
+  return /\S/.test(text.replace(/\p{Extended_Pictographic}|\p{Emoji_Modifier}|‍|️/gu, ''))
+})
 
 type Slide = { kind: 'event' } | { kind: 'brand' } | { kind: 'ad'; ad: LkAd }
 const ads = ref<LkAds | null>(null)
-const slides = computed<Slide[]>(() => [{ kind: 'event' }, { kind: 'brand' }, ...(ads.value?.ads ?? []).map(ad => ({ kind: 'ad' as const, ad }))])
+const slides = computed<Slide[]>(() => [
+  ...(hasWelcomeText.value ? [{ kind: 'event' as const }] : []),
+  { kind: 'brand' },
+  ...(ads.value?.ads ?? []).map(ad => ({ kind: 'ad' as const, ad })),
+])
 const index = ref(0)
 const slide = computed<Slide>(() => slides.value[index.value % slides.value.length]!)
 
 let timer = 0
 const schedule = () => {
   clearTimeout(timer)
+  // a single slide stays put, no fade into itself
+  if (slides.value.length < 2) return
   const s = slide.value
   const seconds = s.kind === 'ad' ? s.ad.durationSec : (ads.value?.intervalSec ?? LK_IDLE_SLIDE_S)
   timer = window.setTimeout(() => {
