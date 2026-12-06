@@ -61,7 +61,12 @@
       </MediaItemApprovalViewer>
     </div>
 
-    <LkGuestFlow v-if="lkGuestUi && stateStore.isStateIdle" :triggers="triggerButtons" @trigger-action="invokeAction" />
+    <LkGuestFlow
+      v-if="lkGuestUi && stateStore.isStateIdle"
+      :triggers="triggerButtons"
+      @trigger-action="invokeAction"
+      @idle="lkIdleCovered = $event"
+    />
     <q-page-sticky v-else position="bottom" class="q-mb-lg">
       <div v-if="stateStore.isStateIdle">
         <FrontpageTriggerButtons :triggers="triggerButtons" @trigger-action="invokeAction"></FrontpageTriggerButtons>
@@ -181,6 +186,8 @@ const triggerButtons = computed(() => {
 
 const lkGuestUi = computed(() => configurationStore.configuration.uisettings.lkbooth_guest_ui === true)
 const lkTheme = useLkTheme()
+// true while the LK idle screen hides the page: the liveview is then closed
+const lkIdleCovered = ref(false)
 
 const adminButtonInvisible = computed(() => {
   return configurationStore.configuration.uisettings.admin_button_invisible
@@ -195,7 +202,11 @@ const showPreview = computed(() => {
   const machineCapture = stateStore.isStateCapture
 
   // allow user to choose if shown during idle or process only. during record it cannot be disabled because video useful to show while recording
-  return (machineIdle && enabledWhenIdle) || ((machineCounting || machineCapture) && enabledWhenActive) || machineRecord
+  return (
+    (machineIdle && enabledWhenIdle && !(lkGuestUi.value && lkIdleCovered.value)) ||
+    ((machineCounting || machineCapture) && enabledWhenActive) ||
+    machineRecord
+  )
 })
 // following is to avoid short time preview requested. there is a race condition when the state machine finishes and short time target is present.
 // right after present it changes to finished and so the route is changed to presenter + the preview component is enabled which causes issues because

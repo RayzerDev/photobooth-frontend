@@ -76,7 +76,6 @@ $lk-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   font: 700 fl(52px)/1 $lk-sans;
   letter-spacing: 0.02em;
   white-space: nowrap;
-  backdrop-filter: blur(6px);
   animation: lk-cta-pulse 2.4s ease-in-out infinite;
 
   @media (prefers-reduced-motion: reduce) {

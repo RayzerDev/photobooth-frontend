@@ -2,7 +2,7 @@
   <button type="button" class="lk-idle" @click="emit('wake')">
     <Transition name="lk-idle-fade">
       <span v-if="slide.kind === 'event'" key="event" class="lk-idle__slide lk-idle__event">
-        <LkLiveBackdrop />
+        <span class="lk-idle__dots" aria-hidden="true" />
         <span class="lk-idle__card">
           <span class="lk-idle__stripe" aria-hidden="true" />
           <!-- admin-written welcome text (same uisettings text as the upstream frontpage) -->
@@ -27,12 +27,11 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useConfigurationStore } from '@/stores/configuration-store'
 import LkBrandSlide from './LkBrandSlide.vue'
-import LkLiveBackdrop from './LkLiveBackdrop.vue'
 import { type LkAd, type LkAds, LK_IDLE_SLIDE_S, fetchAds } from './lkAds'
 
 /**
- * Fullscreen idle screen of the LK guest UI, never showing guest photos. Rotation: event welcome (white card over the
- * blurred liveview) -> built-in LK Booth slide (pitch + tracked QR code) -> ads from /userdata/lkbooth_ads/ads.json,
+ * Fullscreen idle screen of the LK guest UI, never showing guest photos. Rotation: event welcome (white card over a dot
+ * pattern; the liveview is closed while this screen shows) -> built-in LK Booth slide (pitch + tracked QR code) -> ads from /userdata/lkbooth_ads/ads.json,
  * then again. Any tap emits wake.
  */
 const emit = defineEmits<{ wake: [] }>()
@@ -111,7 +110,14 @@ $band-room: lk.fl(220px);
   display: flex;
 }
 
-// event: white card with a hard shadow and the accent as a side stripe, over the blurred liveview
+// event: white card with a hard shadow and the accent as a side stripe, over a fixed dot pattern
+.lk-idle__dots {
+  position: absolute;
+  inset: 0;
+  background-color: lk.$lk-ink;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.16) 2px, transparent 2.5px);
+  background-size: 28px 28px;
+}
 .lk-idle__event {
   align-items: center;
   justify-content: center;

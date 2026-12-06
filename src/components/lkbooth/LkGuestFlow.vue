@@ -37,7 +37,7 @@ import {
  * triggered by IndexPage.
  */
 const { triggers } = defineProps<{ triggers: TriggerSchema[] }>()
-const emit = defineEmits<{ triggerAction: [trigger: TriggerSchema] }>()
+const emit = defineEmits<{ triggerAction: [trigger: TriggerSchema]; idle: [covered: boolean] }>()
 
 const configurationStore = useConfigurationStore()
 
@@ -72,6 +72,8 @@ const { idle } = useIdle(LK_IDLE_ATTRACT_S * 1000)
 watch(idle, value => {
   if (value && step.value === 'attract') showIdle.value = true
 })
+// the idle screen covers the whole page: IndexPage then closes the liveview, which nobody can see (CPU and heat)
+watch(showIdle, value => emit('idle', value))
 
 const choose = (choice: LkChoice) => {
   step.value = 'attract'

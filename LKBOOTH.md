@@ -8,7 +8,7 @@ upstream UI stays the default.
 - `src/components/lkbooth/`: guest flow (attract, format, frame carousel, capture, countdown,
   approval, result, idle screen with LK Booth slide and ads from `/userdata/lkbooth_ads/ads.json`).
 - `src/util/streamTap.ts` + hooks in `streamRenderer.ts` / `PreviewStream.vue`: small copies of the
-  single preview stream for live slots and the idle backdrop (no second stream).
+  single preview stream for live slots (no second stream). The idle screen closes the liveview.
 - `collage/CollageCanvas.vue`: `#photo` slot; `IndexPage.vue`, `MainLayout.vue`,
   `GalleryDetailPage.vue`: `v-if` on the flag.
 - `src/css/lkbooth.scss`, `public/fonts/lkbooth/`, `LK_*` i18n keys.
