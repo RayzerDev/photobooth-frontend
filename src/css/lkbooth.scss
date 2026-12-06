@@ -68,7 +68,8 @@ $lk-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 }
 
 // "touch to start" call to action: plain white type on a dark veil, readable over the liveview and every idle
-// slide, gently pulsing (no border, no hard shadow)
+// slide. Deliberately still: an endless pulse kept Chromium, gnome-shell and Xorg repainting the screen 60 times a
+// second (about 65 % of a booth CPU core, 83 °C on booth 2); the liveview and the idle slides already bring motion.
 @mixin lk-cta {
   padding: fl(22px) fl(48px) fl(18px);
   background: rgba(0, 0, 0, 0.82);
@@ -76,14 +77,4 @@ $lk-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   font: 700 fl(52px)/1 $lk-sans;
   letter-spacing: 0.02em;
   white-space: nowrap;
-  animation: lk-cta-pulse 2.4s ease-in-out infinite;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-@keyframes lk-cta-pulse {
-  50% {
-    scale: 1.04;
-  }
 }
