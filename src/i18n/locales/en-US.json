@@ -323,8 +323,7 @@
   "LK_GALLERY_EMPTY": "No photos yet. Yours could be the first.",
   "LK_GALLERY_EMPTY_CTA": "Take a photo",
   "LK_BACK_TO_ALBUM": "Back to album",
-  "LK_STRIPS_NOTE": "1 print = 2 strips · counts as 2",
+  "LK_STRIPS_NOTE": "1 print = 2 strips",
   "LK_PRINT_STRIPS": "Print ×2 strips",
-  "LK_PRINTS_REMAINING": "No prints left | 1 print left | {n} prints left",
-  "LK_STRIP_USES_2": "this strip uses 2"
+  "LK_PRINTS_REMAINING": "No prints left | 1 print left | {n} prints left"
 }

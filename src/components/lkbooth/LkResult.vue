@@ -29,7 +29,7 @@
         </button>
         <p v-if="isStrip && printButtons.length" class="lk-result__strips">{{ $t('LK_STRIPS_NOTE') }}</p>
         <p v-if="printButtons.length && printsRemaining !== null" class="lk-result__remaining">
-          {{ $t('LK_PRINTS_REMAINING', { n: printsRemaining }, printsRemaining) }}{{ isStrip ? ` · ${$t('LK_STRIP_USES_2')}` : '' }}
+          {{ $t('LK_PRINTS_REMAINING', { n: printsRemaining }, printsRemaining) }}
         </p>
         <slot name="secondary" />
         <button type="button" class="lk-btn lk-result__done" @click="emit('done')">
@@ -51,7 +51,7 @@ import { useConfigurationStore } from '@/stores/configuration-store'
 import { useMainStore } from '@/stores/main-store'
 import { isPrintableImage } from '@/util/media_is_type'
 import { LK_RESULT_RETURN_S, isPrintAction } from './lkbooth'
-import { STRIP_PRINT_WEIGHT, useIsStrip } from './useIsStrip'
+import { useIsStrip } from './useIsStrip'
 import { useLkTheme } from './useLkTheme'
 
 /**
@@ -101,13 +101,11 @@ const printButtons = computed(() => {
       prints.length === 1 || !action.trigger.ui_trigger.title ? t(isStrip.value ? 'LK_PRINT_STRIPS' : 'LK_PRINT') : action.trigger.ui_trigger.title,
     disabled:
       ((action.handles_images_only ?? false) && !isPrintableImage(item.processed)) ||
-      (printsRemaining.value !== null && printsRemaining.value < weight.value),
+      (printsRemaining.value !== null && printsRemaining.value < 1),
   }))
 })
 
 const isStrip = useIsStrip(() => item)
-// prints this item uses in the global limit
-const weight = computed(() => (isStrip.value ? STRIP_PRINT_WEIGHT : 1))
 
 const timeoutS = computed(() => (uisettings.value.AUTOCLOSE_NEW_ITEM_ARRIVED > 0 ? uisettings.value.AUTOCLOSE_NEW_ITEM_ARRIVED : LK_RESULT_RETURN_S))
 const remaining = ref(timeoutS.value)

@@ -3,9 +3,6 @@ import type { MediaitemPublic } from '@/dto/generated'
 import { isPrintableImage } from '@/util/media_is_type'
 import { isStripAspect } from './lkbooth'
 
-/** prints a strip sheet counts for in the LK fork's global print limit (one sheet = 2 strips) */
-export const STRIP_PRINT_WEIGHT = 2
-
 /**
  * Parameters
  * - item: getter of the media item shown (null while none)

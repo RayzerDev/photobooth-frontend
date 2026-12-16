@@ -322,8 +322,7 @@
   "LK_GALLERY_EMPTY": "Pas encore de photo. La vôtre peut être la première.",
   "LK_GALLERY_EMPTY_CTA": "Prendre une photo",
   "LK_BACK_TO_ALBUM": "Retour à l'album",
-  "LK_STRIPS_NOTE": "1 impression = 2 bandelettes · compte pour 2",
+  "LK_STRIPS_NOTE": "1 impression = 2 bandelettes",
   "LK_PRINT_STRIPS": "Imprimer ×2 bandelettes",
-  "LK_PRINTS_REMAINING": "Plus d'impression disponible | Il reste 1 impression | Il reste {n} impressions",
-  "LK_STRIP_USES_2": "cette bandelette en utilise 2"
+  "LK_PRINTS_REMAINING": "Plus d'impression disponible | Il reste 1 impression | Il reste {n} impressions"
 }
