@@ -33,7 +33,7 @@ import {
 
 /**
  * LK Booth guest flow shown on the idle frontpage instead of the trigger buttons:
- * attract screen -> format (skipped with a single format) -> frame carousel (skipped with a single frame) -> action
+ * attract screen -> format (skipped with a single format) -> frame carousel with live preview (shown even for a single frame) -> action
  * triggered by IndexPage.
  */
 const { triggers } = defineProps<{ triggers: TriggerSchema[] }>()
@@ -80,8 +80,8 @@ const choose = (choice: LkChoice) => {
   emit('triggerAction', choice.trigger)
 }
 
+// the carousel shows even a single frame: the guest previews it live before shooting
 const chooseGroup = (g: LkGroup) => {
-  if (g.choices.length === 1) return choose(g.choices[0]!)
   groupKey.value = g.key
   step.value = 'frame'
 }

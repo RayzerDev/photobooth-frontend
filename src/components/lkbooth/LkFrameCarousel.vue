@@ -8,7 +8,7 @@
     </p>
 
     <div class="lk-carousel">
-      <button type="button" class="lk-arrow" :disabled="index === 0" :aria-label="$t('LK_PREVIOUS_FRAME')" @click="go(index - 1)">
+      <button type="button" class="lk-arrow" :class="{ invisible: single }" :disabled="index === 0" :aria-label="$t('LK_PREVIOUS_FRAME')" @click="go(index - 1)">
         <q-icon name="sym_o_chevron_left" size="56px" />
       </button>
 
@@ -30,7 +30,7 @@
         </div>
       </div>
 
-      <button type="button" class="lk-arrow" :disabled="index === group.choices.length - 1" :aria-label="$t('LK_NEXT_FRAME')" @click="go(index + 1)">
+      <button type="button" class="lk-arrow" :class="{ invisible: single }" :disabled="index === group.choices.length - 1" :aria-label="$t('LK_NEXT_FRAME')" @click="go(index + 1)">
         <q-icon name="sym_o_chevron_right" size="56px" />
       </button>
     </div>
@@ -42,7 +42,7 @@
         <q-icon name="sym_o_arrow_back" size="28px" />
         {{ $t('LK_BACK') }}
       </button>
-      <div class="lk-dots" aria-hidden="true">
+      <div class="lk-dots" :class="{ invisible: single }" aria-hidden="true">
         <span v-for="(choice, i) in group.choices" :key="i" class="lk-dot" :class="{ 'lk-dot--on': i === index }" />
       </div>
       <button type="button" class="lk-btn lk-btn--primary" @click="emit('choose', current)">{{ $t('LK_GO') }}</button>
@@ -67,6 +67,7 @@ const STRIP_GAP = 24
 const SWIPE_PX = 80
 
 const index = ref(0)
+const single = computed(() => group.choices.length === 1)
 const current = computed(() => group.choices[index.value]!)
 const go = (i: number) => (index.value = Math.min(group.choices.length - 1, Math.max(0, i)))
 
