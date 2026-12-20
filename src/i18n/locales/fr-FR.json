@@ -324,5 +324,8 @@
   "LK_BACK_TO_ALBUM": "Retour à l'album",
   "LK_STRIPS_NOTE": "1 impression = 2 bandelettes",
   "LK_PRINT_STRIPS": "Imprimer ×2 bandelettes",
-  "LK_PRINTS_REMAINING": "Plus d'impression disponible | Il reste 1 impression | Il reste {n} impressions"
+  "LK_PRINTS_REMAINING": "Plus d'impression disponible | Il reste 1 impression | Il reste {n} impressions",
+  "LK_DELETE_MY_PHOTO": "Supprimer ma photo",
+  "LK_DELETE_DETAIL": "Elle est retirée de la borne, de ses poses et de la galerie en ligne.",
+  "LK_PRINTS_NONE_SCAN": "Scannez le QR code pour garder votre photo."
 }

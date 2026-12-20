@@ -325,5 +325,8 @@
   "LK_BACK_TO_ALBUM": "Back to album",
   "LK_STRIPS_NOTE": "1 print = 2 strips",
   "LK_PRINT_STRIPS": "Print ×2 strips",
-  "LK_PRINTS_REMAINING": "No prints left | 1 print left | {n} prints left"
+  "LK_PRINTS_REMAINING": "No prints left | 1 print left | {n} prints left",
+  "LK_DELETE_MY_PHOTO": "Delete my photo",
+  "LK_DELETE_DETAIL": "It is removed from the booth, with its poses, and from the online gallery.",
+  "LK_PRINTS_NONE_SCAN": "Scan the QR code to keep your photo."
 }

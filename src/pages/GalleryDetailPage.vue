@@ -46,7 +46,14 @@
             "
             @share="doShareAction"
             @done="$router.push({ path: '/' })"
-          />
+          >
+            <!-- LK: the guest can delete the photo they just took (its poses go with it, see collection.delete_item) -->
+            <template v-if="configurationStore.configuration.uisettings.gallery_show_delete" #secondary>
+              <button type="button" class="lk-btn" @click="lkConfirmDelete = true">
+                <q-icon name="sym_o_delete" /><span class="lk-detail__label">{{ $t('LK_DELETE_MY_PHOTO') }}</span>
+              </button>
+            </template>
+          </LkResult>
           <!-- LK guest UI gallery detail: the result screen layout with the swipeable album and the album actions -->
           <LkResult
             v-else-if="lkGuestUi"
@@ -118,6 +125,7 @@
           <q-dialog v-if="lkGuestUi" v-model="lkConfirmDelete">
             <q-card>
               <q-card-section class="text-h6">{{ $t('MSG_CONFIRM_DELETE_IMAGE') }}</q-card-section>
+              <q-card-section class="q-pt-none">{{ $t('LK_DELETE_DETAIL') }}</q-card-section>
               <q-card-actions align="right">
                 <q-btn v-close-popup flat :label="$t('BTN_LABEL_CANCEL')" />
                 <q-btn v-close-popup color="primary" :label="$t('BTN_LABEL_DELETE_IMAGE')" @click="doDeleteItem(currentMediaitem.id)" />
@@ -373,7 +381,9 @@ const doApplyFilter = async (id: string, filter: string) => {
 const doDeleteItem = (id: string) => {
   selectedMediaitemId.value = null
   mediacollectionStore.deleteItem(id)
-  router.back()
+  // LK result screen: home (back would reopen the capture flow); gallery: back to the album
+  if (lkResult.value) router.push({ path: '/' })
+  else router.back()
 }
 const doShareAction = (config_index: number) => {
   console.log('doShareAction', selectedMediaitemId.value, config_index)

@@ -28,8 +28,13 @@
           {{ button.label }}
         </button>
         <p v-if="isStrip && printButtons.length" class="lk-result__strips">{{ $t('LK_STRIPS_NOTE') }}</p>
-        <p v-if="printButtons.length && printsRemaining !== null" class="lk-result__remaining">
-          {{ $t('LK_PRINTS_REMAINING', { n: printsRemaining }, printsRemaining) }}
+        <p
+          v-if="printButtons.length && printsRemaining !== null"
+          class="lk-result__remaining"
+          :class="{ 'lk-result__remaining--low': printsRemaining > 0 && printsRemaining <= LOW_PRINTS, 'lk-result__remaining--none': printsRemaining < 1 }"
+        >
+          <strong>{{ $t('LK_PRINTS_REMAINING', { n: printsRemaining }, printsRemaining) }}</strong>
+          <span v-if="printsRemaining < 1">{{ $t('LK_PRINTS_NONE_SCAN') }}</span>
         </p>
         <slot name="secondary" />
         <button type="button" class="lk-btn lk-result__done" @click="emit('done')">
@@ -85,6 +90,8 @@ const uisettings = computed(() => configurationStore.configuration.uisettings)
 // global print limit of the LK fork (null: no limit): shown near the print buttons, which are off at 0
 const mainStore = useMainStore()
 const printsRemaining = computed(() => mainStore.information_interval.lkbooth_prints_remaining ?? null)
+// at or under this count the remaining prints are highlighted so the last guests know
+const LOW_PRINTS = 5
 
 const qrUrl = computed(() => qrUrls[0] ?? null)
 const qrCaption = computed(() => uisettings.value.qrcode_text_below?.trim() || t('LK_RESULT_SCAN'))
@@ -169,8 +176,26 @@ onBeforeUnmount(() => clearInterval(timer))
 }
 .lk-result__remaining {
   margin: 0;
-  font: 700 lk.fl(18px, 14px)/1.2 lk.$lk-mono;
+  padding: lk.fl(10px, 8px) lk.fl(14px, 10px);
+  border: lk.$lk-border;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font: 700 lk.fl(26px, 18px)/1.2 lk.$lk-mono;
   text-align: center;
+  text-transform: uppercase;
+
+  span {
+    font: 500 lk.fl(18px, 14px)/1.3 lk.$lk-sans;
+    text-transform: none;
+  }
+}
+.lk-result__remaining--low {
+  background: #ffd60a;
+}
+.lk-result__remaining--none {
+  background: lk.$lk-ink;
+  color: lk.$lk-paper;
 }
 .lk-result__side {
   min-height: 0;
