@@ -395,10 +395,10 @@ const doShareAction = (config_index: number) => {
     showDialogShareActionWithParameters.value = true
   } else {
     // there are no parameters from user required here -> go on and use default values without further questions
-    remoteProcedureCall(`/api/share/actions/${selectedMediaitemId.value}/${config_index}`, 'POST')
+    void doShareActionWithParameters(config_index)
   }
 }
-const doShareActionWithParameters = async (config_index: number, input_data: unknown) => {
+const doShareActionWithParameters = async (config_index: number, input_data?: unknown) => {
   showDialogShareActionWithParameters.value = false
   console.warn(selectedMediaitemId.value, config_index, input_data)
   console.log(JSON.stringify(input_data))
@@ -410,7 +410,10 @@ const doShareActionWithParameters = async (config_index: number, input_data: unk
     })
     console.log(response)
     if (!response.ok) {
-      throw new Error(`Network error:${response.status} ${response.statusText}}`)
+      // LK: a failed print command is already announced by the server in plain words (share.process_failed)
+      const body = await response.json().catch(() => null)
+      if (body?.detail === 'Share command failed.') return
+      throw new Error(`Network error:${response.status} ${response.statusText}`)
     }
   } catch (error) {
     console.error(error)
