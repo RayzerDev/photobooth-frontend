@@ -10,8 +10,8 @@
     <aside class="lk-result__side">
       <h1 class="lk-result__title">{{ title ?? $t('LK_RESULT_TITLE') }}</h1>
 
-      <figure v-if="qrUrl" class="lk-result__qr">
-        <qrcode-vue :value="qrUrl" :margin="2" :size="400" level="M" render-as="svg" class="lk-result__code" />
+      <figure v-if="qrUrl || qrLoading" class="lk-result__qr">
+        <qrcode-vue v-if="qrUrl" :value="qrUrl" :margin="2" :size="400" level="M" render-as="svg" class="lk-result__code" />
         <figcaption>{{ qrCaption }}</figcaption>
       </figure>
 
@@ -47,7 +47,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import QrcodeVue from 'qrcode.vue'
 import type { MediaitemPublic } from '@/dto/generated'
@@ -64,6 +64,8 @@ import { useLkTheme } from './useLkTheme'
  * print button per visible print share action (none when sharing is off or no print action exists), and, as the result
  * screen, an automatic return home after AUTOCLOSE_NEW_ITEM_ARRIVED seconds without a touch (LK_RESULT_RETURN_S when
  * not set). A strip sheet (one print = 2 strips) is shown as its two strips and said so next to the print buttons.
+ * Opening or closing a dialog over the screen (dialogOpen) starts the countdown again: a tap in a dialog is not seen here.
+ * While the QR code of another photo loads (qrLoading) its frame stays empty, so the buttons do not move.
  * The gallery passes its carousel in the photo slot and its delete / filters / download buttons in the secondary slot.
  */
 const {
@@ -71,14 +73,17 @@ const {
   qrUrls,
   showShare,
   autoReturn = true,
+  dialogOpen = false,
 } = defineProps<{
   item: MediaitemPublic
   isProcessing: boolean
   qrUrls: string[]
+  qrLoading?: boolean
   showShare: boolean
   title?: string
   doneLabel?: string
   autoReturn?: boolean
+  dialogOpen?: boolean
 }>()
 const emit = defineEmits<{ share: [configIndex: number]; done: [] }>()
 
@@ -117,6 +122,7 @@ const isStrip = useIsStrip(() => item)
 const timeoutS = computed(() => (uisettings.value.AUTOCLOSE_NEW_ITEM_ARRIVED > 0 ? uisettings.value.AUTOCLOSE_NEW_ITEM_ARRIVED : LK_RESULT_RETURN_S))
 const remaining = ref(timeoutS.value)
 const restart = () => (remaining.value = timeoutS.value)
+watch(() => dialogOpen, restart)
 let timer = 0
 onMounted(() => {
   if (!autoReturn) return

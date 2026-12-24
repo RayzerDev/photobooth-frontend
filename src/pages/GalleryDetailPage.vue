@@ -41,6 +41,8 @@
             :item="currentMediaitem"
             :is-processing="processingItemIds.includes(currentMediaitem.id)"
             :qr-urls="qrShareUrls"
+            :qr-loading="qrLoading"
+            :dialog-open="lkConfirmDelete || showDialogShareActionWithParameters"
             :show-share="
               configurationStore.configuration.uisettings.gallery_show_shareprint && configurationStore.configuration.share.sharing_enabled
             "
@@ -60,6 +62,7 @@
             :item="currentMediaitem"
             :is-processing="processingItemIds.includes(currentMediaitem.id)"
             :qr-urls="qrShareUrls"
+            :qr-loading="qrLoading"
             :show-share="
               configurationStore.configuration.uisettings.gallery_show_shareprint && configurationStore.configuration.share.sharing_enabled
             "
@@ -239,7 +242,8 @@ let unmounted = false
 const showDialogShareActionWithParameters = ref(false)
 const shareActionWithParametersConfigIndex = ref(0)
 const available_filter = ref([])
-const qrShareUrls = ref([])
+const qrShareUrls = ref<string[]>([])
+const qrLoading = ref(false)
 const props = defineProps<{
   startTimer: boolean
   itemPresenterMode?: boolean
@@ -288,20 +292,32 @@ const lastActionTriggerButton = computed<TriggerSchema | null>(() => {
       }
     : null
 })
+// LK: another photo is shown: its QR code is loaded below, never leave the previous photo's code next to it
+watch(
+  () => currentMediaitem.value?.id,
+  () => {
+    qrLoading.value ||= qrShareUrls.value.length > 0
+    qrShareUrls.value = []
+  }
+)
 watchDebounced(
   currentMediaitem,
   async () => {
-    if (!currentMediaitem.value) return
+    const id = currentMediaitem.value?.id
+    if (!id) return
 
     try {
-      const response = await _fetch(`/api/share/download/${currentMediaitem.value.id}`)
+      const response = await _fetch(`/api/share/download/${id}`)
       if (!response.ok) {
         throw `Error: ${response.status} ${response.statusText}`
       }
-      qrShareUrls.value = await response.json()
-      console.log(qrShareUrls.value)
+      const urls = await response.json()
+      if (currentMediaitem.value?.id !== id) return // answer for a photo that is no longer shown
+      qrShareUrls.value = urls
+      qrLoading.value = false
     } catch (error) {
       console.warn(error)
+      if (currentMediaitem.value?.id === id) qrLoading.value = false
     }
   },
 
