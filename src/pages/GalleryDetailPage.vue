@@ -43,10 +43,14 @@
             :qr-urls="qrShareUrls"
             :qr-loading="qrLoading"
             :dialog-open="lkConfirmDelete || showDialogShareActionWithParameters"
+            :show-again="lkCanShootAgain"
+            :filter="lkFilter"
             :show-share="
               configurationStore.configuration.uisettings.gallery_show_shareprint && configurationStore.configuration.share.sharing_enabled
             "
             @share="doShareAction"
+            @filter="lkApplyFilter"
+            @again="mainStore.lastAction && invokeAction(mainStore.lastAction)"
             @done="$router.push({ path: '/' })"
           >
             <!-- LK: the guest can delete the photo they just took (its poses go with it, see collection.delete_item) -->
@@ -93,9 +97,6 @@
                   @click="lkConfirmDelete = true"
                 >
                   <q-icon name="sym_o_delete" /><span class="lk-detail__label">{{ $t('BTN_LABEL_GALLERY_DELETE') }}</span>
-                </button>
-                <button v-if="showFilter" type="button" class="lk-btn" :aria-label="$t('BTN_LABEL_GALLERY_FILTER')" @click="openFilterDialog = true">
-                  <q-icon name="sym_o_filter" /><span class="lk-detail__label">{{ $t('BTN_LABEL_GALLERY_FILTER') }}</span>
                 </button>
                 <button
                   v-if="configurationStore.configuration.uisettings.gallery_show_download"
@@ -224,6 +225,8 @@ import { remoteProcedureCall, _fetch } from '@/util/fetch_api.js'
 import { watchDebounced } from '@vueuse/core'
 import { default as MediaItemPreviewViewer } from '@/components/MediaItemPreviewViewer.vue'
 import LkResult from '@/components/lkbooth/LkResult.vue'
+import { actionTypeOf } from '@/components/lkbooth/lkbooth'
+import { LK_FILTERS, type LkFilter } from '@/components/lkbooth/lkFilters'
 import { useIsStrip } from '@/components/lkbooth/useIsStrip'
 
 const { t } = useI18n()
@@ -241,7 +244,7 @@ const processingItemIds = computed(() => pendingFilters.value)
 let unmounted = false
 const showDialogShareActionWithParameters = ref(false)
 const shareActionWithParametersConfigIndex = ref(0)
-const available_filter = ref([])
+const available_filter = ref<string[]>([])
 const qrShareUrls = ref<string[]>([])
 const qrLoading = ref(false)
 const props = defineProps<{
@@ -275,6 +278,25 @@ const backToAlbum = () => {
   else void router.replace({ path: '/gallery' })
 }
 const lkResult = computed(() => props.itemPresenterMode && configurationStore.configuration.uisettings.lkbooth_guest_ui === true)
+// the frame of the last photo may be gone (new frame pack sent during the event)
+const lkCanShootAgain = computed(() => {
+  const { uisettings, actions } = configurationStore.configuration
+  const trigger = mainStore.lastAction
+  if (!trigger || !uisettings.itempresenter_show_trigger_last_action_again) return false
+  const action = actions[actionTypeOf(trigger) as keyof typeof actions]?.[trigger.config_index]
+  return action?.trigger.ui_trigger.show_button === true && action.trigger.ui_trigger.title === trigger.title
+})
+// look of the photo just taken, colors first; null when it cannot be changed (videos, filters switched off or not installed)
+const lkAppliedFilter = ref<LkFilter>(LK_FILTERS[0])
+const lkFilter = computed(() => {
+  const offered = configurationStore.configuration.uisettings.gallery_show_filter && LK_FILTERS.every(f => available_filter.value.includes(f))
+  return offered && ['image', 'collage'].includes(currentMediaitem.value?.media_type ?? '') ? lkAppliedFilter.value : null
+})
+const lkApplyFilter = async (filter: LkFilter) => {
+  const id = currentMediaitem.value?.id
+  if (id && (await doApplyFilter(id, filter)) && currentMediaitem.value?.id === id) lkAppliedFilter.value = filter
+}
+watch(selectedMediaitemId, () => (lkAppliedFilter.value = LK_FILTERS[0]))
 const currentMediaitem = computed(() => (selectedMediaitemId.value ? getMediaitemById(selectedMediaitemId.value) : null))
 // strip sheet: the copies dialog says one print = 2 strips and counts for 2
 const isStrip = useIsStrip(() => currentMediaitem.value)
@@ -328,7 +350,8 @@ const currentMediaitemNumber = computed(() => {
   return mediacollectionStore.collection.findIndex(mediaitem => mediaitem.id == selectedMediaitemId.value) + 1
 })
 const showFilter = computed(() => {
-  if (!currentMediaitem.value) return false
+  // LK: the look is chosen on the result screen, by the guests of the photo; in the album anyone could change it
+  if (!currentMediaitem.value || lkGuestUi.value) return false
   return configurationStore.configuration.uisettings.gallery_show_filter && filterEnabled(currentMediaitem.value.media_type)
 })
 const shareButtons = computed(() => {
@@ -370,7 +393,7 @@ const getAvailableFilter = async () => {
 const doApplyFilter = async (id: string, filter: string) => {
   // close filter dialog
   openFilterDialog.value = false
-  if (pendingFilters.value.includes(id)) return
+  if (pendingFilters.value.includes(id)) return false
 
   pendingFilters.value.push(id)
 
@@ -379,6 +402,7 @@ const doApplyFilter = async (id: string, filter: string) => {
     if (!response.ok) {
       throw new Error('Server returned ' + response.status)
     }
+    return true
   } catch (err) {
     console.error(err)
 
@@ -390,6 +414,7 @@ const doApplyFilter = async (id: string, filter: string) => {
         color: 'negative',
       })
     }
+    return false
   } finally {
     if (!unmounted) pendingFilters.value = pendingFilters.value.filter(pendingId => pendingId !== id)
   }

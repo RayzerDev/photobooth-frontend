@@ -1,10 +1,13 @@
 <template>
   <section class="lk-result" :style="theme" @pointerdown="restart">
-    <div class="lk-result__photo" :class="{ 'lk-result__photo--strips': isStrip && !$slots.photo }">
-      <!-- gallery: its swipeable carousel; result: the photo, a strip sheet shown as its two printed strips -->
-      <slot name="photo">
-        <MediaItemPreviewViewer v-for="copy in isStrip ? 2 : 1" :key="copy" :item="item" :is-processing="isProcessing" />
-      </slot>
+    <div class="lk-result__main">
+      <div class="lk-result__photo" :class="{ 'lk-result__photo--strips': isStrip && !$slots.photo }">
+        <!-- gallery: its swipeable carousel; result: the photo, a strip sheet shown as its two printed strips -->
+        <slot name="photo">
+          <MediaItemPreviewViewer v-for="copy in isStrip ? 2 : 1" :key="copy" :item="item" :is-processing="isProcessing" />
+        </slot>
+      </div>
+      <LkFilterPicker v-if="filter" :selected="filter" :disabled="isProcessing" @choose="emit('filter', $event)" />
     </div>
 
     <aside class="lk-result__side">
@@ -21,7 +24,7 @@
           :key="button.config_index"
           type="button"
           class="lk-btn lk-btn--primary"
-          :disabled="button.disabled"
+          :disabled="button.disabled || isProcessing"
           @click="emit('share', button.config_index)"
         >
           <q-icon name="sym_o_print" size="32px" />
@@ -31,12 +34,21 @@
         <p
           v-if="printButtons.length && printsRemaining !== null"
           class="lk-result__remaining"
-          :class="{ 'lk-result__remaining--low': printsRemaining > 0 && printsRemaining <= LOW_PRINTS, 'lk-result__remaining--none': printsRemaining < 1 }"
+          :class="{
+            'lk-result__remaining--low': printsRemaining > 0 && printsRemaining <= LOW_PRINTS,
+            'lk-result__remaining--none': printsRemaining < 1,
+          }"
         >
           <strong>{{ $t('LK_PRINTS_REMAINING', { n: printsRemaining }, printsRemaining) }}</strong>
           <span v-if="printsRemaining < 1">{{ $t('LK_PRINTS_NONE_SCAN') }}</span>
         </p>
-        <slot name="secondary" />
+        <div v-if="showAgain || $slots.secondary" class="lk-result__secondary" :class="{ 'lk-result__secondary--again': showAgain }">
+          <button v-if="showAgain" type="button" class="lk-btn" :disabled="isProcessing" @click="emit('again')">
+            <q-icon name="sym_o_replay" size="28px" />
+            {{ $t('LK_TAKE_ANOTHER') }}
+          </button>
+          <slot name="secondary" />
+        </div>
         <button type="button" class="lk-btn lk-result__done" @click="emit('done')">
           {{ doneLabel ?? $t('LK_RESULT_DONE') }}
           <span v-if="autoReturn" class="lk-result__timer" :style="{ transform: `scaleX(${remaining / timeoutS})` }" aria-hidden="true" />
@@ -56,6 +68,8 @@ import { useConfigurationStore } from '@/stores/configuration-store'
 import { useMainStore } from '@/stores/main-store'
 import { isPrintableImage } from '@/util/media_is_type'
 import { LK_RESULT_RETURN_S, isPrintAction } from './lkbooth'
+import LkFilterPicker from './LkFilterPicker.vue'
+import type { LkFilter } from './lkFilters'
 import { useIsStrip } from './useIsStrip'
 import { useLkTheme } from './useLkTheme'
 
@@ -66,13 +80,17 @@ import { useLkTheme } from './useLkTheme'
  * not set). A strip sheet (one print = 2 strips) is shown as its two strips and said so next to the print buttons.
  * Opening or closing a dialog over the screen (dialogOpen) starts the countdown again: a tap in a dialog is not seen here.
  * While the QR code of another photo loads (qrLoading) its frame stays empty, so the buttons do not move.
+ * showAgain: button shooting again with the same frame, without going through the choices.
+ * filter: look of the photo, offered under it (null: no choice); nothing can be printed while a look is being applied.
  * The gallery passes its carousel in the photo slot and its delete / filters / download buttons in the secondary slot.
  */
 const {
   item,
+  isProcessing,
   qrUrls,
   showShare,
   autoReturn = true,
+  showAgain = false,
   dialogOpen = false,
 } = defineProps<{
   item: MediaitemPublic
@@ -83,9 +101,11 @@ const {
   title?: string
   doneLabel?: string
   autoReturn?: boolean
+  showAgain?: boolean
+  filter?: LkFilter | null
   dialogOpen?: boolean
 }>()
-const emit = defineEmits<{ share: [configIndex: number]; done: [] }>()
+const emit = defineEmits<{ share: [configIndex: number]; again: []; filter: [filter: LkFilter]; done: [] }>()
 
 const { t } = useI18n()
 const theme = useLkTheme()
@@ -112,8 +132,7 @@ const printButtons = computed(() => {
     label:
       prints.length === 1 || !action.trigger.ui_trigger.title ? t(isStrip.value ? 'LK_PRINT_STRIPS' : 'LK_PRINT') : action.trigger.ui_trigger.title,
     disabled:
-      ((action.handles_images_only ?? false) && !isPrintableImage(item.processed)) ||
-      (printsRemaining.value !== null && printsRemaining.value < 1),
+      ((action.handles_images_only ?? false) && !isPrintableImage(item.processed)) || (printsRemaining.value !== null && printsRemaining.value < 1),
   }))
 })
 
@@ -122,7 +141,7 @@ const isStrip = useIsStrip(() => item)
 const timeoutS = computed(() => (uisettings.value.AUTOCLOSE_NEW_ITEM_ARRIVED > 0 ? uisettings.value.AUTOCLOSE_NEW_ITEM_ARRIVED : LK_RESULT_RETURN_S))
 const remaining = ref(timeoutS.value)
 const restart = () => (remaining.value = timeoutS.value)
-watch(() => dialogOpen, restart)
+watch([() => dialogOpen, () => isProcessing], restart)
 let timer = 0
 onMounted(() => {
   if (!autoReturn) return
@@ -151,6 +170,13 @@ onBeforeUnmount(() => clearInterval(timer))
   background: lk.$lk-paper;
   color: lk.$lk-ink;
   font-family: lk.$lk-sans;
+}
+.lk-result__main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 .lk-result__photo {
   position: relative;
@@ -253,6 +279,15 @@ onBeforeUnmount(() => clearInterval(timer))
     cursor: default;
   }
 }
+.lk-result__secondary {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+
+  :deep(.lk-btn) {
+    justify-content: center;
+  }
+}
 .lk-result__done {
   position: relative;
   overflow: hidden;
@@ -283,6 +318,26 @@ onBeforeUnmount(() => clearInterval(timer))
   }
   .lk-result__actions .lk-btn--primary {
     min-height: 64px;
+  }
+  // "take another" and "delete" side by side, text only: one more row would push the last button off the screen
+  .lk-result__secondary--again {
+    flex-direction: row;
+
+    :deep(.lk-btn) {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 0 6px;
+      font-size: 13px;
+      letter-spacing: 0;
+      text-align: center;
+    }
+    :deep(.q-icon) {
+      display: none;
+    }
+    // hidden by GalleryDetailPage on these screens, for the album's icon buttons
+    :deep(.lk-detail__label) {
+      display: inline;
+    }
   }
 }
 // portrait: photo on top, title / QR / buttons underneath

@@ -20,8 +20,9 @@ export const useIsStrip = (item: () => MediaitemPublic | null | undefined) => {
       const it = item()
       return it && isPrintableImage(it.processed) ? `/media/thumbnail/${it.id}?${it.revision}` : null
     },
-    url => {
-      isStrip.value = false
+    (url, previous) => {
+      // same photo with another look (new revision): its shape does not change, no flash to a single strip
+      if (url?.split('?')[0] !== previous?.split('?')[0]) isStrip.value = false
       if (!url) return
       const img = new Image()
       img.onload = () => (isStrip.value = img.src.endsWith(url) && isStripAspect(img.naturalWidth / (img.naturalHeight || 1)))

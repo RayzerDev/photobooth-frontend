@@ -7,6 +7,8 @@ upstream UI stays the default.
 ## LK-specific code
 - `src/components/lkbooth/`: guest flow (attract, format, frame carousel, capture, countdown,
   approval, result, idle screen with LK Booth slide and ads from `/userdata/lkbooth_ads/ads.json`).
+- `lkFilters.ts` / `LkFilterPicker.vue`: look of the photo just taken (color, black and white, vintage), on the result screen.
+  The booth agent sends the new version to the online gallery. The album has no filter button: anyone could change any photo.
 - `src/util/streamTap.ts` + hooks in `streamRenderer.ts` / `PreviewStream.vue`: small copies of the
   single preview stream for live slots (no second stream). The idle screen closes the liveview.
 - `collage/CollageCanvas.vue`: `#photo` slot; `IndexPage.vue`, `MainLayout.vue`,
