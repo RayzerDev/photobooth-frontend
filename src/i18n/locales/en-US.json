@@ -143,6 +143,7 @@
   "translatedFrontendNotifications": {
     "processing": {
       "machine_occupied": "⌛ There is already a job running. Please wait until it finished.",
+      "capture_retry": "📷 The photo could not be taken, let's take it again!",
       "job_failed": "😔 Error processing the job. Please try again."
     },
     "share": {

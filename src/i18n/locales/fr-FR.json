@@ -143,6 +143,7 @@
   "translatedFrontendNotifications": {
     "processing": {
       "machine_occupied": "⌛ Il y a déjà une tâche en cours. Veuillez patienter jusqu'à ce qu'il soit terminé.",
+      "capture_retry": "📷 La photo n'a pas pu être prise, on la refait !",
       "job_failed": "😔 Erreur lors du traitement de la tâche. Veuillez réessayer."
     },
     "share": {
